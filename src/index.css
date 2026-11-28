@@ -821,3 +821,73 @@ body::after {
 .gg-tip { background: hsl(40 90% 92%); color: hsl(28 60% 22%); }
 .gg-box-ok { background: hsl(138 55% 92%); border-color: hsl(140 55% 40%); color: hsl(140 60% 20%); }
 .gg-box-bad { background: hsl(4 85% 94%); border-color: hsl(4 70% 50%); color: hsl(4 65% 30%); }
+
+/* ---------- Sänka skepp: egen färgstark retroarkad-stil, bara inom .arcade ---------- */
+@layer components {
+  .arcade {
+    --arc-sky: 204 100% 58%; --arc-sky-deep: 214 90% 42%; --arc-coin: 48 100% 55%; --arc-coin-dark: 36 100% 40%;
+    --arc-brick: 4 85% 52%; --arc-brick-dark: 4 75% 34%; --arc-pipe: 122 70% 42%; --arc-pipe-dark: 122 70% 26%;
+    --arc-ink: 230 45% 12%; --arc-paper: 45 100% 96%;
+    background: linear-gradient(180deg, hsl(var(--arc-sky)) 0%, hsl(198 100% 72%) calc(100% - 56px), hsl(var(--arc-pipe)) calc(100% - 56px), hsl(var(--arc-pipe)) calc(100% - 44px), hsl(var(--arc-brick-dark)) calc(100% - 44px));
+    color: hsl(var(--arc-ink));
+    font-family: "Manrope", sans-serif;
+  }
+  .arc-clouds { position: fixed; inset: 0; pointer-events: none; opacity: .9;
+    background-image: radial-gradient(circle at 12% 14%, white 0 28px, transparent 29px), radial-gradient(circle at 16% 12%, white 0 36px, transparent 37px),
+      radial-gradient(circle at 78% 22%, white 0 30px, transparent 31px), radial-gradient(circle at 83% 19%, white 0 40px, transparent 41px); }
+  .arc-pixel { font-family: "Press Start 2P", "Short Stack", monospace; letter-spacing: .02em; line-height: 1.5; }
+  .arc-title { color: hsl(var(--arc-coin)); text-shadow: 3px 3px 0 hsl(var(--arc-brick)), 6px 6px 0 hsl(var(--arc-ink)); }
+  .arc-coin { font-size: 1.75rem; animation: arc-spin 1.6s steps(8) infinite; display: inline-block; }
+  .arc-panel { background: hsl(var(--arc-paper)); border: 4px solid hsl(var(--arc-ink)); border-radius: 10px; box-shadow: 6px 6px 0 hsl(var(--arc-ink)); }
+  .arc-btn { border: 4px solid hsl(var(--arc-ink)); border-radius: 12px; box-shadow: 0 6px 0 hsl(var(--arc-ink)); color: white;
+    text-shadow: 2px 2px 0 hsl(var(--arc-ink) / .6); transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+  .arc-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 hsl(var(--arc-ink)); }
+  .arc-btn:focus-visible { outline: 4px solid hsl(var(--arc-coin)); outline-offset: 2px; }
+  .arc-btn:disabled { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+  .arc-btn-red { background: linear-gradient(hsl(var(--arc-brick)), hsl(var(--arc-brick-dark))); }
+  .arc-btn-green { background: linear-gradient(hsl(122 75% 50%), hsl(var(--arc-pipe-dark))); }
+  .arc-btn-blue { background: linear-gradient(hsl(var(--arc-sky)), hsl(var(--arc-sky-deep))); }
+  .arc-btn-yellow { background: linear-gradient(hsl(var(--arc-coin)), hsl(var(--arc-coin-dark))); color: hsl(var(--arc-ink)); text-shadow: none; }
+  .arc-input { background: white; color: hsl(var(--arc-ink)); border: 4px solid hsl(var(--arc-ink)); border-radius: 10px; font-weight: 800;
+    box-shadow: inset 0 4px 0 hsl(var(--arc-ink) / .15); }
+  .arc-input:focus { outline: 4px solid hsl(var(--arc-coin)); outline-offset: 1px; }
+  .arc-input:disabled { opacity: .5; }
+  .arc-chip { display: inline-block; border: 3px solid hsl(var(--arc-ink)); border-radius: 999px; padding: 2px 10px; margin: 2px 0; }
+  .arc-chip-x { background: hsl(var(--arc-brick)); color: white; }
+  .arc-chip-y { background: hsl(var(--arc-pipe)); color: white; }
+  .arc-code { font-size: 2.5rem; color: hsl(var(--arc-brick)); letter-spacing: .25em; text-shadow: 4px 4px 0 hsl(var(--arc-ink)); }
+  .arc-turn { text-align: center; font-size: .8rem; padding: .7rem; border: 4px solid hsl(var(--arc-ink)); border-radius: 10px; box-shadow: 0 5px 0 hsl(var(--arc-ink)); }
+  .arc-turn-me { background: hsl(var(--arc-coin)); animation: arc-bob 1s ease-in-out infinite; }
+  .arc-turn-them { background: hsl(var(--arc-brick)); color: white; }
+  .arc-board { background: hsl(var(--arc-paper)); border: 4px solid hsl(var(--arc-ink)); border-radius: 10px; box-shadow: 6px 6px 0 hsl(var(--arc-ink)); padding: .5rem; margin: 0; }
+  .arc-board figcaption { text-align: center; margin-bottom: .35rem; }
+  .arc-board-small { max-width: 22rem; margin-inline: auto; }
+  .arc-water { fill: hsl(var(--arc-sky)); }
+  .arc-gridline { stroke: white; stroke-opacity: .45; stroke-width: .035; }
+  .arc-axis { stroke: hsl(var(--arc-ink)); stroke-width: .09; }
+  .arc-axislabel { font: 800 .55px "Manrope", sans-serif; fill: hsl(var(--arc-ink)); }
+  .arc-tick { font: 800 .4px "Manrope", sans-serif; fill: hsl(var(--arc-ink)); }
+  .arc-ship { fill: hsl(0 0% 55%); stroke: hsl(var(--arc-ink)); stroke-width: .08; }
+  .arc-sunk { fill: hsl(var(--arc-brick-dark) / .45); stroke: hsl(var(--arc-brick)); stroke-width: .12; stroke-dasharray: .2 .1; }
+  .arc-hit { fill: hsl(var(--arc-coin)); stroke: hsl(var(--arc-brick)); stroke-width: .1; }
+  .arc-miss { fill: white; stroke: hsl(var(--arc-sky-deep)); stroke-width: .07; }
+  .arc-ping { fill: none; stroke: hsl(122 90% 45%); stroke-width: .12; animation: arc-ping 1.2s ease-in-out infinite; }
+  .arc-beam { stroke: hsl(122 100% 50%); stroke-width: .35; stroke-linecap: round; opacity: .8; animation: arc-beam 1.8s ease-out forwards; }
+  .arc-target { fill: none; stroke: hsl(var(--arc-brick)); stroke-width: .1; }
+  .arc-fx { position: absolute; left: 50%; top: 42%; pointer-events: none; font-size: clamp(1.6rem, 7vw, 3.5rem);
+    -webkit-text-stroke: 2px hsl(var(--arc-ink)); text-shadow: 5px 5px 0 hsl(var(--arc-ink)); animation: arc-pop 1s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .arc-fx-boom, .arc-fx-sunk { color: hsl(var(--arc-coin)); }
+  .arc-fx-sunk { color: hsl(var(--arc-brick)); }
+  .arc-fx-plask { color: white; }
+  .arc-fx-radar { color: hsl(122 100% 50%); }
+}
+@keyframes arc-pop { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 25% { transform: translate(-50%,-50%) scale(1.15) rotate(-6deg); opacity: 1; }
+  70% { transform: translate(-50%,-50%) scale(1) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%,-70%) scale(1); opacity: 0; } }
+@keyframes arc-bob { 50% { transform: translateY(-3px); } }
+@keyframes arc-spin { 50% { transform: scaleX(.2); } }
+@keyframes arc-ping { 50% { stroke-opacity: .3; } }
+@keyframes arc-beam { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .arc-coin, .arc-turn-me, .arc-ping { animation: none; }
+  .arc-fx { animation-duration: 1.2s; animation-timing-function: linear; }
+}

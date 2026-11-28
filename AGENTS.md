@@ -21,3 +21,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `src/lib/`, `supabase/functions/
 - Koordinater (/koordinater) and Räta linjen (/linjen) are plain React streak drills reusing Procent's advance/tierOf; generation, error detection and explanations live in src/lib/koordinater.ts and src/lib/linjen.ts (tested in tests/), SVG grids in src/components/koordinater|linjen/. `exercise-task` issues, grades and alone writes public.koordinat_attempts / linje_attempts (clients only read) with koordinat_/linje_leaderboard for best streak; Admin and Elevkort reuse ProcentResults/buildStats.
 
 - Class-page game buttons follow the admin matrix `public.game_visibility` (grade × chapter × game; approved read, admin write). Only overrides are stored; defaults/lookup in src/lib/gameVisibility.ts (tested).
+

@@ -21,6 +21,7 @@ import Kistan from "./pages/Kistan";
 import Geometrigymmet from "./pages/Geometrigymmet";
 import Sannolikhet from "./pages/Sannolikhet";
 import Linjen from "./pages/Linjen";
+import SankaSkepp from "./pages/SankaSkepp";
 import NotFound from "./pages/NotFound";
 import LoginGate from "./components/LoginGate";
 import ChalkDust from "./components/ChalkDust";
@@ -49,6 +50,7 @@ const AnimatedRoutes = () => {
         <Route path="/procent" element={<LoginGate><Procent /></LoginGate>} />
         <Route path="/ekvationer" element={<LoginGate><Ekvationer /></LoginGate>} />
         <Route path="/koordinater" element={<LoginGate><Koordinater /></LoginGate>} />
+        <Route path="/sankaskepp" element={<LoginGate><SankaSkepp /></LoginGate>} />
         <Route path="/kistan" element={<LoginGate><Kistan /></LoginGate>} />
         <Route path="/geometrigymmet" element={<LoginGate><Geometrigymmet /></LoginGate>} />
         <Route path="/sannolikhet" element={<LoginGate><Sannolikhet /></LoginGate>} />
