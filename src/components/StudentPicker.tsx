@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, Dices, Loader2, RotateCcw, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,8 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
   const [listOpen, setListOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [display, setDisplay] = useState<PickerStudent | null>(null);
+  const [reel, setReel] = useState<PickerStudent[]>([]);
+  const [spinNumber, setSpinNumber] = useState(0);
   const [reshuffled, setReshuffled] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const key = `mattebo-picker-${teacherId}-${grade}`;
@@ -107,16 +109,20 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
     setReshuffled(result.reshuffled);
     busy.current = true; setSpinning(true);
     const candidates = members.filter((s) => !state.absent.includes(s.id));
-    let step = 0;
     const finish = () => { setDisplay(result.student); setSpinning(false); busy.current = false; timer.current = null; };
     if (reduceMotion) { finish(); return; }
-    const roll = () => {
-      const candidate = candidates[Math.floor(Math.random() * candidates.length)];
-      setDisplay(candidate ?? result.student);
-      step++;
-      timer.current = setTimeout(step < 13 ? roll : finish, 55 + step * 9);
-    };
-    roll();
+    const names: PickerStudent[] = [];
+    for (let i = 0; i < 34; i++) {
+      const previous = names[names.length - 1];
+      const choices = candidates.filter((s) => s.id !== previous?.id);
+      const candidate = choices[Math.floor(Math.random() * choices.length)] ?? result.student;
+      names.push(candidate);
+    }
+    // The preselected winner is the final stop; the visual reel never changes fairness.
+    names.push(result.student);
+    setReel(names);
+    setSpinNumber((n) => n + 1);
+    timer.current = setTimeout(finish, 4800);
   }
 
   return <>
@@ -153,12 +159,27 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
               : students.length === 0 ? <p className="text-muted-foreground">Inga elever är kopplade till Åk {grade} i klasslistan.</p>
               : <>
                 <Dices className={`h-12 w-12 shrink-0 text-primary ${spinning ? "motion-safe:animate-bounce" : ""}`} aria-hidden="true" />
-                <div className="flex min-h-32 w-full items-center justify-center" aria-live={spinning ? "off" : "polite"} aria-atomic="true">
-                  <AnimatePresence mode="wait">
-                    <motion.p key={display?.id ?? "ready"} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0 }} transition={{ duration: spinning ? 0.04 : 0.25 }} className="w-full break-words px-2 font-sora text-4xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-6xl lg:text-7xl">
+                <div className="relative h-40 w-full shrink-0 overflow-hidden border-y-2 border-primary/30 sm:h-52" aria-label={spinning ? "Namnen snurrar" : undefined}>
+                  {spinning ? <motion.div
+                    key={spinNumber}
+                    aria-hidden="true"
+                    initial={{ y: "0%" }}
+                    animate={{ y: `-${((reel.length - 1) / reel.length) * 100}%` }}
+                    transition={{ duration: 4.8, ease: [0.08, 0.72, 0.16, 1] }}
+                    className="flex w-full flex-col will-change-transform"
+                  >
+                    {reel.map((s, i) => <div key={`${spinNumber}-${i}`} className="flex h-40 shrink-0 items-center justify-center px-3 sm:h-52">
+                      <p className="w-full break-words font-sora text-3xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">{s.name}</p>
+                    </div>)}
+                  </motion.div> : <div className="flex h-full items-center justify-center px-3" aria-live="polite" aria-atomic="true">
+                    <motion.p key={display?.id ?? "ready"} initial={reduceMotion || !display ? false : { scale: 0.94 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 240, damping: 16 }} className={`w-full break-words font-sora text-3xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl ${display ? "text-accent" : "text-foreground"}`}>
                       {display?.name ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
                     </motion.p>
-                  </AnimatePresence>
+                  </div>}
+                  {spinning && <>
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-background to-transparent" />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background to-transparent" />
+                  </>}
                 </div>
                 <p className="min-h-6 text-sm text-muted-foreground">{spinning ? "…" : reshuffled ? "Alla har fått en tur · ny omgång" : display ? "Din tur!" : ""}</p>
               </>}
