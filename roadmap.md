@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Kontrollera läsbehörigheter för Bråkträning och Sannolikhetslabbet: fungerar redan, fynd inaktuellt; klientskrivning fortsatt spärrad
+- [x] Förhindra uppgiftsbyte och svar under laddning i Algebra och Bråkträning; verifierat inloggat med sparade svar
 - [x] Personlig uppmuntran efter fem snabba rätt i algebra, med frivilligt nivåbyte och tester
 - [x] Klasslista (auto från första aktivitet, rättbar) + Elevkort i Admin
 - [x] Valet "Inte elev" för föräldrar i klasslistan; Lasse fyller i listan själv

@@ -16,6 +16,8 @@ const Algebra = () => {
   const [mode, setMode] = useState<Mode>("simplify");
   const [level, setLevel] = useState(0);
   const [ex, setEx] = useState(() => generateExercise("simplify", 0));
+  const [loading, setLoading] = useState(true);
+  const [taskNotice, setTaskNotice] = useState("");
   const [step, setStep] = useState<"simplify" | "value">("simplify");
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -57,23 +59,31 @@ const Algebra = () => {
   const reqNo = useRef(0);
   useEffect(() => { fresh("simplify", 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fresh = (m = mode, l = level) => {
-    startedAt.current = performance.now();
     firstTry.current = true;
     setShowSuggestion(false);
     const no = ++reqNo.current;
     taskId.current = null;
-    setEx(generateExercise(m, l));
+    setLoading(true);
+    setTaskNotice("");
     void issueTask<Exercise>({ game: "algebra", mode: m, level: l, sessionId: sessionId.current }, () => generateExercise(m, l))
-      .then((r) => { if (no !== reqNo.current || !r.id) return; taskId.current = r.id; setEx(r.task); });
+      .then((r) => {
+        if (no !== reqNo.current) return;
+        taskId.current = r.id;
+        setEx(r.task);
+        setAnswer("");
+        startedAt.current = performance.now();
+        setLoading(false);
+        if (!r.id) setTaskNotice("Ingen anslutning. Du kan öva, men svaren sparas inte.");
+        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
+      });
     setStep("simplify");
     setAnswer(""); setResult(null);
-    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
   };
   const choose = (m: Mode, l: number) => { fastStreak.current = 0; setCompleted(0); setMode(m); setLevel(l); fresh(m, l); };
 
   const done = result?.correct && (mode !== "both" || step === "value");
   const check = () => {
-    if (!answer.trim() || result?.correct) return;
+    if (loading || !answer.trim() || result?.correct) return;
     const r = step === "simplify" ? checkSimplified(ex, answer) : checkValue(ex, answer);
     if (r.correct) r.message = `${PRAISE[Math.floor(Math.random() * PRAISE.length)]} ${r.message}`;
     setResult(r);
@@ -96,6 +106,7 @@ const Algebra = () => {
     if (user) void answerTask("algebra", taskId.current, answer, false, { step });
   };
   const next = () => {
+    if (loading) return;
     if (mode === "both" && step === "simplify" && result?.correct) { setStep("value"); setAnswer(""); setResult(null); setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0); return; }
     if (!done) fastStreak.current = 0;
     setCompleted((c) => c + 1);
@@ -139,10 +150,11 @@ const Algebra = () => {
           </span>
         </div>
 
-        <div key={ex.expr + step} className="exercise-rise my-6 text-center">
+        {loading ? <div role="status" className="my-6 min-h-12 text-center text-muted-foreground">Hämtar uppgift…</div> : <div key={ex.expr + step} className="exercise-rise my-6 text-center">
           <div className="break-words font-orbitron text-3xl font-bold text-foreground sm:text-4xl">{ex.expr}</div>
           {mode !== "simplify" && <div className="mt-3 text-lg font-semibold text-coral">när {fmtValues(ex.values)}</div>}
-        </div>
+        </div>}
+        {taskNotice && <p role="status" className="mb-3 text-sm text-coral">{taskNotice}</p>}
 
         {showSuggestion && (
           <div role="status" className="exercise-rise mb-6 rounded-2xl border-l-4 border-primary bg-primary/10 px-4 py-4">
@@ -162,11 +174,11 @@ const Algebra = () => {
           <label htmlFor="algebra-answer" className="block text-sm font-bold text-foreground">
             {step === "simplify" ? "Förenklat uttryck" : "Värde"}
           </label>
-          <input id="algebra-answer" ref={inputRef} value={answer} onChange={(e) => { setAnswer(e.target.value); if (result && !result.correct) setResult(null); }}
+          <input id="algebra-answer" ref={inputRef} disabled={loading} value={answer} onChange={(e) => { setAnswer(e.target.value); if (result && !result.correct) setResult(null); }}
             autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode="text" enterKeyHint="done"
             placeholder={step === "simplify" ? "t.ex. 4x + 3y − 2" : "t.ex. 14 eller 5/2"}
             className="w-full rounded-2xl border-2 border-input bg-background px-4 py-3 font-orbitron text-2xl text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary" />
-          <Button type="submit" size="lg" disabled={!answer.trim() && !done} className="h-12 w-full gap-2 rounded-2xl text-base font-bold">
+          <Button type="submit" size="lg" disabled={loading || (!answer.trim() && !done)} className="h-12 w-full gap-2 rounded-2xl text-base font-bold">
             {done ? <>Nästa uppgift <ArrowRight className="h-5 w-5" /></> : <>Kontrollera svar <Check className="h-5 w-5" /></>}
           </Button>
 
@@ -179,9 +191,9 @@ const Algebra = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <p className="text-xs text-muted-foreground">Bråk skrivs som 3/4x. Tecknet − kan skrivas som vanligt minus.</p>
             {!done && (
-              <button type="button" onClick={next} className="rounded-full px-2 py-1 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              <Button type="button" variant="ghost" disabled={loading} onClick={next} className="rounded-full px-2 py-1 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                 {mode === "both" && step === "simplify" && result?.correct ? "Fortsätt till steg 2 →" : "Hoppa över →"}
-              </button>
+              </Button>
             )}
           </div>
         </form>

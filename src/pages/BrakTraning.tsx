@@ -34,6 +34,8 @@ const BrakTraning = () => {
   const [prog, setProg] = useState(() => loadProg(focus));
   const tier = tierOf(prog.xp);
   const [task, setTask] = useState(() => generateBrak(focus, tier));
+  const [loading, setLoading] = useState(true);
+  const [taskNotice, setTaskNotice] = useState("");
   const [parts, setParts] = useState<[string, string, string]>(["", "", ""]);
   const answer = composeBrakAnswer(...parts);
   const numRef = useRef<HTMLInputElement>(null);
@@ -70,14 +72,24 @@ const BrakTraning = () => {
     window.clearTimeout(timer.current);
     const no = ++reqNo.current;
     taskId.current = null;
+    setLoading(true);
+    setTaskNotice("");
     void issueTask<BrakTask>({ game: "brak", focus: f, tier: t, sessionId: sessionId.current }, () => generateBrak(f, t, Math.random, task))
-      .then((r) => { if (no !== reqNo.current) return; taskId.current = r.id; setTask(r.task); });
-    setParts(["", "", ""]); setResult(null); setNotice(""); setTip(false); usedHint.current = false; usedCalc.current = false; focusInput();
+      .then((r) => {
+        if (no !== reqNo.current) return;
+        taskId.current = r.id;
+        setTask(r.task);
+        setParts(["", "", ""]);
+        setLoading(false);
+        if (!r.id) setTaskNotice("Ingen anslutning. Du kan öva, men svaren sparas inte.");
+        focusInput();
+      });
+    setParts(["", "", ""]); setResult(null); setNotice(""); setTip(false); usedHint.current = false; usedCalc.current = false;
   };
   const choose = (f: Focus) => { const p = loadProg(f); setFocus(f); setProg(p); fresh(f, tierOf(p.xp)); };
 
   const check = () => {
-    if (result) return;
+    if (loading || result) return;
     if (!answer) { setNotice(parts[1] || parts[2] ? "Fyll i både täljare och nämnare." : "Skriv ditt svar i rutorna."); return; }
     const r = checkBrak(task, answer);
     if (!r) { setNotice("Skriv bara siffror i rutorna."); return; }
@@ -96,7 +108,7 @@ const BrakTraning = () => {
   const refs = [inputRef, numRef, denRef];
   const box = (i: 0 | 1 | 2, ref: React.RefObject<HTMLInputElement>, label: string, size: string) => (
     <input ref={ref} value={parts[i]} autoFocus={i === 0} aria-label={label} placeholder={i === 0 && task.expect.kind !== "integer" ? "" : undefined}
-      readOnly={!!result} autoComplete="off" inputMode="numeric" enterKeyHint={i === 2 || task.expect.kind === "integer" ? "done" : "next"}
+      disabled={loading} readOnly={!!result} autoComplete="off" inputMode="numeric" enterKeyHint={i === 2 || task.expect.kind === "integer" ? "done" : "next"}
       onChange={(e) => { const v = e.target.value.replace(/[^\d-]/g, "").slice(0, 4); setParts((p) => { const q = [...p] as typeof p; q[i] = v; return q; }); setNotice(""); }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" && i === 0) refs[1].current?.focus();
@@ -107,7 +119,7 @@ const BrakTraning = () => {
       className={cn(size, "rounded-xl border-2 border-input bg-background text-center font-orbitron text-xl text-foreground outline-none transition-colors focus:border-primary")} />
   );
   const top = tier === TIERS - 1;
-  const pics = showPictures(tier) && task.pictures.length > 0;
+  const pics = !loading && showPictures(tier) && task.pictures.length > 0;
   const fmtP = (n: number) => n.toLocaleString("sv-SE");
   const correctLine = result?.correct
     ? result.points < 1 ? `${fmtP(result.points)} poäng${usedCalc.current && tier <= 2 ? " (miniräknare)" : ""}`
@@ -153,10 +165,11 @@ const BrakTraning = () => {
               </div>
             )}
             <div className="min-w-0 space-y-3">
-              <p key={task.question} className="exercise-rise font-orbitron text-2xl font-bold leading-snug text-foreground sm:text-3xl">
+              {loading ? <p role="status" className="min-h-12 text-muted-foreground">Hämtar uppgift…</p> : <p key={task.question} className="exercise-rise font-orbitron text-2xl font-bold leading-snug text-foreground sm:text-3xl">
                 <QuestionText tokens={task.tokens} />
-              </p>
-              <form onSubmit={(e) => { e.preventDefault(); if (result) fresh(focus, tier); else check(); }} className="space-y-2">
+              </p>}
+              {taskNotice && <p role="status" className="text-sm text-coral">{taskNotice}</p>}
+              <form onSubmit={(e) => { e.preventDefault(); if (loading) return; if (result) fresh(focus, tier); else check(); }} className="space-y-2">
                 {result && (result.correct ? (
                   <div role="status" className="exercise-rise flex items-center gap-3 rounded-2xl border-2 border-[hsl(var(--survey-good))] bg-[hsl(var(--survey-good)/0.12)] px-4 py-2 shadow-lg">
                     <span className="animate-answer-correct flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--survey-good))] text-background"><Check className="h-6 w-6" strokeWidth={3} /></span>
@@ -184,12 +197,12 @@ const BrakTraning = () => {
                       </div>
                     )}
                   </div>
-                  <Button type="submit" disabled={!answer && !result} className="h-11 shrink-0 gap-1.5 rounded-2xl px-4 text-sm font-bold">
+                  <Button type="submit" disabled={loading || (!answer && !result)} className="h-11 shrink-0 gap-1.5 rounded-2xl px-4 text-sm font-bold">
                     {result ? <>Nästa <ArrowRight className="h-4 w-4" /></> : <>Svara <Check className="h-4 w-4" /></>}
                   </Button>
                 </div>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <HintToggle open={tip} onToggle={() => { if (!tip) usedHint.current = true; setTip(!tip); }}>{tipBrak(task)}</HintToggle>
+                  {!loading && <HintToggle open={tip} onToggle={() => { if (!tip) usedHint.current = true; setTip(!tip); }}>{tipBrak(task)}</HintToggle>}
                   <span className="pt-1 text-xs text-muted-foreground">{task.expect.kind === "integer" ? "Skriv ett heltal." : "Lämna heltalsrutan tom om svaret inte har några hela."}</span>
                 </div>
               </form>
