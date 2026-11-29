@@ -110,7 +110,6 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
     busy.current = true; setSpinning(true);
     const candidates = members.filter((s) => !state.absent.includes(s.id));
     const finish = () => { setDisplay(result.student); setSpinning(false); busy.current = false; timer.current = null; };
-    if (reduceMotion) { finish(); return; }
     const names: PickerStudent[] = [];
     for (let i = 0; i < 34; i++) {
       const previous = names[names.length - 1];
@@ -121,8 +120,17 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
     // The preselected winner is the final stop; the visual reel never changes fairness.
     names.push(result.student);
     setReel(names);
-    setSpinNumber((n) => n + 1);
-    timer.current = setTimeout(finish, 4800);
+    setSpinNumber(0);
+    // Slot-machine ticker: fast at first, then slower until the winner lands.
+    let i = 0;
+    const tick = () => {
+      i += 1;
+      if (i >= names.length) { finish(); return; }
+      setSpinNumber(i);
+      const t = i / (names.length - 1);
+      timer.current = setTimeout(tick, 45 + Math.pow(t, 3) * 520);
+    };
+    timer.current = setTimeout(tick, 45);
   }
 
   return <>
@@ -160,18 +168,9 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
               : <>
                 <Dices className={`h-12 w-12 shrink-0 text-primary ${spinning ? "motion-safe:animate-bounce" : ""}`} aria-hidden="true" />
                 <div className="relative h-40 w-full shrink-0 overflow-hidden border-y-2 border-primary/30 sm:h-52" aria-label={spinning ? "Namnen snurrar" : undefined}>
-                  {spinning ? <motion.div
-                    key={spinNumber}
-                    aria-hidden="true"
-                    initial={{ y: "0%" }}
-                    animate={{ y: `-${((reel.length - 1) / reel.length) * 100}%` }}
-                    transition={{ duration: 4.8, ease: [0.08, 0.72, 0.16, 1] }}
-                    className="flex w-full flex-col will-change-transform"
-                  >
-                    {reel.map((s, i) => <div key={`${spinNumber}-${i}`} className="flex h-40 shrink-0 items-center justify-center px-3 sm:h-52">
-                      <p className="w-full break-words font-sora text-3xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">{s.name}</p>
-                    </div>)}
-                  </motion.div> : <div className="flex h-full items-center justify-center px-3" aria-live="polite" aria-atomic="true">
+                  {spinning ? <div aria-hidden="true" className="flex h-full items-center justify-center px-3">
+                    <motion.p key={spinNumber} initial={reduceMotion ? false : { y: "-60%", opacity: 0.4 }} animate={{ y: "0%", opacity: 1 }} transition={{ duration: 0.04 }} className="w-full break-words font-sora text-3xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">{reel[spinNumber]?.name}</motion.p>
+                  </div> : <div className="flex h-full items-center justify-center px-3" aria-live="polite" aria-atomic="true">
                     <motion.p key={display?.id ?? "ready"} initial={reduceMotion || !display ? false : { scale: 0.94 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 240, damping: 16 }} className={`w-full break-words font-sora text-3xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl ${display ? "text-accent" : "text-foreground"}`}>
                       {display?.name ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
                     </motion.p>
