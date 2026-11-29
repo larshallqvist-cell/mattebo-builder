@@ -11,6 +11,7 @@ import CalculatorModal from "@/components/CalculatorModal";
 import WebRadio from "@/components/WebRadio";
 import LunchMenu from "@/components/LunchMenu";
 import LessonTimer from "@/components/LessonTimer";
+import StudentPicker from "@/components/StudentPicker";
 import PostItNote from "@/components/PostItNote";
 import HomeworkBanner from "@/components/HomeworkBanner";
 import AnnouncementFlash from "@/components/AnnouncementFlash";
@@ -138,7 +139,7 @@ const formatNext = (date: Date) =>
 const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
   const [selectedChapter, setSelectedChapter] = useState(() => getChapterFromCookie(grade));
   const [activeRadioChannel, setActiveRadioChannel] = useState<string | null>(null);
-  const { nextEvent } = useCalendarEvents(grade);
+  const { nextEvent, events } = useCalendarEvents(grade);
   const { mode } = useViewMode();
   const wide = useIsWideLayout(mode);
 
@@ -173,6 +174,7 @@ const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
               <>
                 <ChapterSections grade={grade} chapter={selectedChapter} />
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                  <StudentPicker grade={grade} events={events} />
                   <LessonTimer grade={grade} size={44} hideClock />
                 </div>
               </>

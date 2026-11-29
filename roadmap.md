@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Digital glasspinneburk: lärarknapp, kalendergrupp, frånvaro, rättvis dragning och projektorvy; 7 regeltester och inloggat lärartest på dator/mobil
 - [x] Kontrollera läsbehörigheter för Bråkträning och Sannolikhetslabbet: fungerar redan, fynd inaktuellt; klientskrivning fortsatt spärrad
 - [x] Förhindra uppgiftsbyte och svar under laddning i Algebra och Bråkträning; verifierat inloggat med sparade svar
 - [x] Personlig uppmuntran efter fem snabba rätt i algebra, med frivilligt nivåbyte och tester

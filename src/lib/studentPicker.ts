@@ -1,0 +1,52 @@
+export interface PickerStudent { id: string; name: string }
+export type PickerGroup = "all" | "8A" | "8B";
+export interface PickerDay { day: string; absent: string[]; drawn: string[] }
+
+export function schoolDay(now = new Date()): string {
+  return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+}
+
+/** Profiles contain a full name, not a separate surname; use the final word. */
+export function sortBySurname(students: PickerStudent[]): PickerStudent[] {
+  const surname = (name: string) => name.trim().split(/\s+/).pop() ?? "";
+  return [...students].sort((a, b) => surname(a.name).localeCompare(surname(b.name), "sv-SE") || a.name.localeCompare(b.name, "sv-SE") || a.id.localeCompare(b.id));
+}
+
+export function groupStudents(students: PickerStudent[], grade: number, group: PickerGroup): PickerStudent[] {
+  const sorted = sortBySurname(students);
+  if (grade !== 8 || group === "all") return sorted;
+  const half = Math.ceil(sorted.length / 2);
+  return group === "8A" ? sorted.slice(0, half) : sorted.slice(half);
+}
+
+export function lessonGroup(grade: number, events: { date: Date; endDate: Date; title: string; description?: string }[], now = new Date()): PickerGroup {
+  if (grade !== 8) return "all";
+  const current = events.find((e) => e.date <= now && now < e.endDate);
+  if (!current) return "all";
+  const text = `${current.title} ${current.description ?? ""}`.replace(/<[^>]*>/g, " ");
+  const a = /\b8\s*A\b/i.test(text);
+  const b = /\b8\s*B\b/i.test(text);
+  return a !== b ? (a ? "8A" : "8B") : "all";
+}
+
+export function parsePickerDay(raw: string | null, day: string): PickerDay {
+  const empty = { day, absent: [], drawn: [] };
+  try {
+    const value = JSON.parse(raw ?? "null");
+    if (value?.day !== day) return empty;
+    const ids = (v: unknown): string[] => Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === "string"))] : [];
+    return { day, absent: ids(value.absent), drawn: ids(value.drawn) };
+  } catch { return empty; }
+}
+
+export function drawStudent(students: PickerStudent[], state: PickerDay, random = Math.random): { student: PickerStudent; state: PickerDay; reshuffled: boolean } | null {
+  const present = students.filter((s) => !state.absent.includes(s.id));
+  if (!present.length) return null;
+  let remaining = present.filter((s) => !state.drawn.includes(s.id));
+  const reshuffled = remaining.length === 0;
+  const drawn = reshuffled ? state.drawn.filter((id) => !present.some((s) => s.id === id)) : state.drawn;
+  if (reshuffled) remaining = present;
+  const student = remaining[Math.min(remaining.length - 1, Math.max(0, Math.floor(random() * remaining.length)))];
+  if (!student) return null;
+  return { student, state: { ...state, drawn: [...drawn, student.id] }, reshuffled };
+}
