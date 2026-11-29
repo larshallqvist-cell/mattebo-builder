@@ -15,6 +15,8 @@ const ApocalypticGradeCard = ({ grade, delay = 0 }: ApocalypticGradeCardProps) =
 
   return (
     <Link to={`/ak${grade}`} className="block touch-manipulation" onClick={() => hapticFeedback('medium')}>
+      {/* Float lives on its own wrapper so framer-motion's transforms never cancel it (Safari/iPad). */}
+      <div className={`rounded-full ${floatClass}`} style={{ animationDelay: `${delay * 0.5}s` }}>
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -31,8 +33,7 @@ const ApocalypticGradeCard = ({ grade, delay = 0 }: ApocalypticGradeCardProps) =
           scale: 0.95,
           transition: { duration: 0.1 }
         }}
-        className={`relative w-[104px] h-[104px] sm:w-[124px] sm:h-[124px] md:w-[140px] md:h-[140px] rounded-full cursor-pointer group ${floatClass}`}
-        style={{ animationDelay: `${delay * 0.5}s` }}
+        className={`relative w-[104px] h-[104px] sm:w-[124px] sm:h-[124px] md:w-[140px] md:h-[140px] rounded-full cursor-pointer group`}
       >
         {/* Soft halo under the floating circle */}
         <div
@@ -57,6 +58,7 @@ const ApocalypticGradeCard = ({ grade, delay = 0 }: ApocalypticGradeCardProps) =
           </span>
         </div>
       </motion.div>
+      </div>
     </Link>
   );
 };
