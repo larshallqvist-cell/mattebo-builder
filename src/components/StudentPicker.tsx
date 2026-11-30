@@ -142,7 +142,7 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, on
 
   const Title = standalone ? "h2" : DialogTitle;
   const Description = standalone ? "p" : DialogDescription;
-  const content = <>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+  const content = <>
         <header className="shrink-0 pr-10">
           <Title className="font-sora text-xl sm:text-2xl">Glasspinneburken · {label}</Title>
           <Description className="mt-2">{present.length} närvarande · {remaining.length} kvar i burken</Description>
@@ -219,7 +219,9 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, on
       <Dices aria-hidden="true" /> Slumpa elev
     </Button>
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 [&>{content}</DialogContent>
+      <DialogContent className="flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+        {content}
+      </DialogContent>
     </Dialog>
   </>;
 }
