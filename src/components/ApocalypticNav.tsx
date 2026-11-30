@@ -8,6 +8,7 @@ import HeaderGif from "./HeaderGif";
 import LunchMenu from "./LunchMenu";
 import StudentViewToggle from "./StudentViewToggle";
 import ClassPresentationLink from "./ClassPresentationLink";
+import type { CalendarEvent } from "@/hooks/useCalendarEvents";
 
 interface ApocalypticNavProps {
   /** Optional content rendered in the middle of the nav bar (desktop only) */
@@ -24,9 +25,11 @@ interface ApocalypticNavProps {
   subtitle?: ReactNode;
   /** The chapter shown on the class page; picks which sub-chapter slideshows "Åk" opens */
   chapter?: number;
+  /** Calendar events, passed to the slideshow's student picker */
+  events?: CalendarEvent[];
 }
 
-const ApocalypticNav = ({ centerContent, hideCenter, grade, tint, headerAction, subtitle, chapter }: ApocalypticNavProps) => {
+const ApocalypticNav = ({ centerContent, hideCenter, grade, tint, headerAction, subtitle, chapter, events }: ApocalypticNavProps) => {
   const { user, loading, isAdmin } = useAuth();
   const tintStyle = { "--grade-tint": tint ?? "var(--accent)" } as CSSProperties;
 
@@ -82,7 +85,7 @@ const ApocalypticNav = ({ centerContent, hideCenter, grade, tint, headerAction, 
               <div className="header-headline flex min-w-0 flex-col items-center">
                 <h1 className="grade-hero text-center" style={tintStyle}>
                   {isAdmin ? (
-                    <ClassPresentationLink grade={grade} chapter={chapter ?? 1}>
+                    <ClassPresentationLink grade={grade} chapter={chapter ?? 1} events={events}>
                       <span className="grade-hero-word"><span className="hidden sm:inline">Matte </span>Åk</span>
                     </ClassPresentationLink>
                   ) : (

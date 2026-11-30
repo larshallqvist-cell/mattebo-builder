@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Dices, Loader2, RotateCcw, Users } from "lucide-react";
+import { Check, Dices, Loader2, RotateCcw, Users, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { CalendarEvent } from "@/hooks/useCalendarEvents";
@@ -17,7 +17,12 @@ export default function StudentPicker({ grade, events }: { grade: number; events
   return <TeacherPicker key={`${user.id}-${grade}`} grade={grade} events={events} teacherId={user.id} />;
 }
 
-function TeacherPicker({ grade, events, teacherId }: { grade: number; events: CalendarEvent[]; teacherId: string }) {
+/**
+ * The picker itself. `standalone` renders a plain overlay instead of a Radix
+ * dialog, for mounting inside the slideshow tab (another document), where the
+ * teacher needs it on top of a running presentation.
+ */
+export function TeacherPicker({ grade, events, teacherId, standalone = false, onClosed }: { grade: number; events: CalendarEvent[]; teacherId: string; standalone?: boolean; onClosed?: () => void }) {
   const [open, setOpen] = useState(false);
   const [students, setStudents] = useState<PickerStudent[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,7 +102,9 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
       catch { save(parsePickerDay(null, schoolDay())); }
     }
     setOpen(next);
+    if (!next) onClosed?.();
   }
+
 
   function draw() {
     if (busy.current || loading || error) return;
@@ -133,15 +140,12 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
     timer.current = setTimeout(tick, 45);
   }
 
-  return <>
-    <Button variant="outline" size="sm" className="h-11 gap-2" onClick={() => changeOpen(true)} title="Slumpa elev">
-      <Dices aria-hidden="true" /> Slumpa elev
-    </Button>
-    <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
+  const Title = standalone ? "h2" : DialogTitle;
+  const Description = standalone ? "p" : DialogDescription;
+  const content = <>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:flex [&>button:last-child]:items-center [&>button:last-child]:justify-center">
         <header className="shrink-0 pr-10">
-          <DialogTitle className="font-sora text-xl sm:text-2xl">Glasspinneburken · {label}</DialogTitle>
-          <DialogDescription className="mt-2">{present.length} närvarande · {remaining.length} kvar i burken</DialogDescription>
+          <Title className="font-sora text-xl sm:text-2xl">Glasspinneburken · {label}</Title>
+          <Description className="mt-2">{present.length} närvarande · {remaining.length} kvar i burken</Description>
         </header>
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           {grade === 8 && <Tabs value={group} onValueChange={(value) => {
@@ -196,7 +200,26 @@ function TeacherPicker({ grade, events, teacherId }: { grade: number; events: Ca
           {storageError && <p role="status" className="text-sm text-destructive">Drag och frånvaro kan inte sparas på den här enheten.</p>}
           <Button size="lg" className="h-16 w-full max-w-md text-xl" onClick={draw} disabled={loading || error || spinning || present.length === 0}><Dices />{spinning ? "Drar en glasspinne…" : remaining.length === 0 && present.length ? "Blanda om & slumpa elev" : "Slumpa elev"}</Button>
         </footer>
-      </DialogContent>
+      </>;
+
+  if (standalone) return <>
+    {!open && <button type="button" onClick={() => changeOpen(true)} title="Slumpa elev" aria-label="Slumpa elev" className="fixed bottom-[18px] left-[18px] z-[2147483646] flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[rgba(12,35,64,.55)] text-white opacity-70 shadow-lg transition-opacity hover:opacity-100 focus-visible:opacity-100">
+      <Dices className="h-7 w-7" aria-hidden="true" />
+    </button>}
+    {open && <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black/70" onKeyDown={(e) => { if (e.key === "Escape") changeOpen(false); }} onMouseDown={(e) => { if (e.target === e.currentTarget) changeOpen(false); }}>
+      <div role="dialog" aria-modal="true" aria-label={`Glasspinneburken · ${label}`} className="relative flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 border bg-background text-foreground shadow-lg">
+        <button type="button" onClick={() => changeOpen(false)} aria-label="Stäng" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-sm opacity-70 hover:opacity-100"><X className="h-4 w-4" /></button>
+        {content}
+      </div>
+    </div>}
+  </>;
+
+  return <>
+    <Button variant="outline" size="sm" className="h-11 gap-2" onClick={() => changeOpen(true)} title="Slumpa elev">
+      <Dices aria-hidden="true" /> Slumpa elev
+    </Button>
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogContent className="flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 [&>{content}</DialogContent>
     </Dialog>
   </>;
 }

@@ -22,3 +22,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `src/lib/`, `supabase/functions/
 
 - Class-page game buttons follow the admin matrix `public.game_visibility` (grade × chapter × game; approved read, admin write). Only overrides are stored; defaults/lookup in src/lib/gameVisibility.ts (tested).
 
+- The slideshow tab mounts the student picker (TeacherPicker standalone) via createRoot from the opener, and decks' fullscreen requests are forwarded to that tab's root, so the picker overlay stays visible over a fullscreen presentation.

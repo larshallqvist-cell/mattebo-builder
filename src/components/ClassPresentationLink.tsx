@@ -5,7 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useChapterSections } from "@/hooks/useChapterSections";
 import { parsePresentationFileName, sectionNumber } from "@/lib/presentations";
-import { PRESENTATION_CLOSE_MESSAGE, withTouchControls } from "@/lib/presentationControls";
+import { createRoot } from "react-dom/client";
+import { PRESENTATION_CLOSE_MESSAGE, PRESENTATION_EXIT_FULLSCREEN_MESSAGE, PRESENTATION_FULLSCREEN_MESSAGE, withTouchControls } from "@/lib/presentationControls";
+import { useAuth } from "@/contexts/AuthContext";
+import { TeacherPicker } from "@/components/StudentPicker";
+import type { CalendarEvent } from "@/hooks/useCalendarEvents";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +29,8 @@ interface Props {
   grade: number;
   chapter: number;
   children: ReactNode;
+  /** Calendar events, so the picker in the slideshow tab preselects 8A/8B. */
+  events?: CalendarEvent[];
 }
 
 interface Presentation {
@@ -48,24 +54,41 @@ const isHtml = (f: File) => /\.html?$/i.test(f.name);
  * sandboxed frame without same-origin access, so its scripts can never reach
  * the signed-in Mattebo session.
  */
-const showHtmlInWindow = (win: Window, html: string, title: string) => {
+const showHtmlInWindow = (win: Window, html: string, title: string): HTMLElement | null => {
   const doc = win.document;
   doc.open();
   doc.write(
     `<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>` +
       `<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style>` +
-      `</head><body><iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals" allow="fullscreen; autoplay"></iframe></body></html>`,
+      `</head><body><div id="mattebo-picker-host"></div><iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals" allow="fullscreen; autoplay"></iframe></body></html>`,
   );
   doc.close();
   const frame = doc.querySelector("iframe");
-  if (!frame) return;
+  if (!frame) return null;
+  // Same styles as Mattebo, so the student picker looks like it does on the class page.
+  document.querySelectorAll('link[rel="stylesheet"], style').forEach((n) => doc.head.appendChild(doc.importNode(n, true)));
+  doc.documentElement.className = document.documentElement.className;
   frame.addEventListener("load", () => frame.focus());
   // The close button lives inside the sandboxed deck; only this tab may close itself.
   win.addEventListener("message", (e) => {
-    if (e.source !== frame.contentWindow || e.data !== PRESENTATION_CLOSE_MESSAGE) return;
-    win.close();
+    if (e.source !== frame.contentWindow) return;
+    if (e.data === PRESENTATION_CLOSE_MESSAGE) win.close();
+    const root = doc.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    const d = doc as Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+    const isFull = Boolean(doc.fullscreenElement ?? d.webkitFullscreenElement);
+    try {
+      if (e.data === PRESENTATION_FULLSCREEN_MESSAGE && !isFull) {
+        if (root.requestFullscreen) void root.requestFullscreen().catch(() => {});
+        else root.webkitRequestFullscreen?.();
+      }
+      if (e.data === PRESENTATION_EXIT_FULLSCREEN_MESSAGE && isFull) {
+        if (doc.exitFullscreen) void doc.exitFullscreen().catch(() => {});
+        else d.webkitExitFullscreen?.();
+      }
+    } catch { /* fullscreen not available: keep the deck in the tab */ }
   });
   frame.srcdoc = withTouchControls(html);
+  return doc.getElementById("mattebo-picker-host");
 };
 
 /**
@@ -73,7 +96,8 @@ const showHtmlInWindow = (win: Window, html: string, title: string) => {
  * sub-chapter, falling back to the class-wide presentation (Google Slides link
  * or HTML file). Everything lives behind admin-only access rules.
  */
-const ClassPresentationLink = ({ grade, chapter, children }: Props) => {
+const ClassPresentationLink = ({ grade, chapter, children, events = [] }: Props) => {
+  const { user } = useAuth();
   const { toast } = useToast();
   const { sections, current } = useChapterSections(grade, chapter);
   const [classWide, setClassWide] = useState<Presentation | null>(null);
@@ -137,7 +161,13 @@ const ClassPresentationLink = ({ grade, chapter, children }: Props) => {
       win.close();
       return toast({ title: "Kunde inte öppna bildspelet", variant: "destructive" });
     }
-    showHtmlInWindow(win, await data.text(), name?.replace(/\.html?$/i, "") || `Åk ${grade}`);
+    const host = showHtmlInWindow(win, await data.text(), name?.replace(/\.html?$/i, "") || `Åk ${grade}`);
+    if (host && user) {
+      const root = createRoot(host);
+      const refocus = () => win.document.querySelector("iframe")?.focus();
+      root.render(<TeacherPicker grade={grade} events={events} teacherId={user.id} standalone onClosed={refocus} />);
+      win.addEventListener("pagehide", () => root.unmount());
+    }
   };
 
   // ---------- Sub-chapter slideshows ----------

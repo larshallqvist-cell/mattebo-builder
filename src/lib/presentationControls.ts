@@ -6,6 +6,9 @@
  * already listen for; "close" asks the Mattebo tab (the parent) to close.
  */
 export const PRESENTATION_CLOSE_MESSAGE = "mattebo-presentation-close";
+/** The deck asks the Mattebo tab to go fullscreen, so overlays there (the student picker) stay visible. */
+export const PRESENTATION_FULLSCREEN_MESSAGE = "mattebo-presentation-fullscreen";
+export const PRESENTATION_EXIT_FULLSCREEN_MESSAGE = "mattebo-presentation-exit-fullscreen";
 
 const MARKER = "data-mattebo-controls";
 
@@ -27,14 +30,12 @@ const CONTROLS = `
 <script>
 (function(){
   var root=document.currentScript.parentNode;
-  // iPad Safari has no requestFullscreen; decks call it on the first step and would crash.
+  // Fullscreen happens on the Mattebo tab around the deck, so the student
+  // picker drawn there stays visible on top of the slides.
   var E=Element.prototype;
-  if(typeof E.requestFullscreen!=="function"){
-    E.requestFullscreen=function(){
-      try{ if(typeof this.webkitRequestFullscreen==="function") this.webkitRequestFullscreen(); }catch(e){}
-      return Promise.resolve();
-    };
-  }
+  E.requestFullscreen=function(){ parent.postMessage("${PRESENTATION_FULLSCREEN_MESSAGE}","*"); return Promise.resolve(); };
+  E.webkitRequestFullscreen=E.requestFullscreen;
+  document.exitFullscreen=function(){ parent.postMessage("${PRESENTATION_EXIT_FULLSCREEN_MESSAGE}","*"); return Promise.resolve(); };
   function key(){
     var o={key:"ArrowRight",code:"ArrowRight",keyCode:39,which:39,bubbles:true,cancelable:true};
     (document.activeElement&&document.activeElement!==document.body?document.activeElement:document).dispatchEvent(new KeyboardEvent("keydown",o));

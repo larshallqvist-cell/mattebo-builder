@@ -160,6 +160,7 @@ const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
           <ApocalypticNav
             grade={grade}
             chapter={selectedChapter}
+            events={events}
             tint={GRADE_TINT[grade] ?? "var(--accent)"}
             headerAction={
               <>
