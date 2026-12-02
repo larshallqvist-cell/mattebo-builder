@@ -26,6 +26,6 @@ export function answerTask<R = { correct: boolean; streak?: number }>(game: "pro
 }
 
 /** Other server actions (Kistan solutions, Geometrigymmet spreads and settings). */
-export function gameAction<R>(game: "kistan" | "geometrigymmet", action: string, body: Body = {}) {
+export function gameAction<R>(game: "kistan" | "geometrigymmet" | "mangd", action: string, body: Body = {}) {
   return call<R>({ ...body, game, action });
 }

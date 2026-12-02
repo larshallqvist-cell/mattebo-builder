@@ -14,6 +14,8 @@ import * as brakLib from "../_shared/exercises/brak.ts";
 import * as alg from "../_shared/exercises/algebra.ts";
 import * as kist from "../_shared/exercises/kistan.ts";
 import * as gg from "../_shared/exercises/geometrigymmet.ts";
+import * as md from "../_shared/exercises/mangdtraning.ts";
+import { BANK as MD_BANK } from "../_shared/mangdtraningBank.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -421,6 +423,59 @@ async function geometrigymmet(userId: string, b: Record<string, unknown>) {
   return json({ error: "Invalid action" }, 400);
 }
 
+// Mängdträning: fixed server-only bank; the next task is always the first unanswered one, so answers can't be skipped or replayed.
+async function mdLoad(userId: string, mod: md.Module) {
+  const { data } = await admin.from("mangdtraning_progress").select("areas,updated_at").eq("user_id", userId).eq("module", mod.key).maybeSingle();
+  return { progress: md.parseProgress(data?.areas, md.areaKeys(mod)), stamp: (data?.updated_at as string | undefined) ?? null };
+}
+async function mdSave(userId: string, mod: md.Module, p: md.Progress, stamp: string | null) {
+  const now = new Date().toISOString();
+  if (stamp === null) {
+    const { error } = await admin.from("mangdtraning_progress").insert({ user_id: userId, module: mod.key, areas: p, updated_at: now });
+    return !error;
+  }
+  const { data, error } = await admin.from("mangdtraning_progress").update({ areas: p, updated_at: now })
+    .eq("user_id", userId).eq("module", mod.key).eq("updated_at", stamp).select("user_id");
+  return !error && !!data?.length;
+}
+function mdState(mod: md.Module, p: md.Progress) {
+  return Object.fromEntries(mod.areas.map((a) => [a.key, md.summarize(p[a.key], MD_BANK[mod.key][a.key].length)]));
+}
+function mdQuestion(mod: md.Module, p: md.Progress, area: string) {
+  const tasks = MD_BANK[mod.key][area];
+  const index = p[area]?.results.length ?? 0;
+  return index < tasks.length ? { index, total: tasks.length, task: md.publicTask(tasks[index]) } : { index, total: tasks.length, task: null };
+}
+async function mangd(userId: string, b: Record<string, unknown>) {
+  const mod = typeof b.module === "string" ? md.moduleByKey(b.module) : undefined;
+  if (!mod) return json({ error: "Invalid module" }, 400);
+  const { progress, stamp } = await mdLoad(userId, mod);
+  if (b.action === "state") return json({ areas: mdState(mod, progress) });
+  const area = typeof b.area === "string" && md.areaKeys(mod).includes(b.area) ? b.area : null;
+  if (!area) return json({ error: "Invalid area" }, 400);
+  if (b.action === "question") return json(mdQuestion(mod, progress, area));
+  if (b.action === "reset") {
+    const p = md.resetArea(progress, area, new Date().toISOString());
+    if (!(await mdSave(userId, mod, p, stamp))) return json({ error: "Could not save" }, 409);
+    return json({ areas: mdState(mod, p), ...mdQuestion(mod, p, area) });
+  }
+  if (b.action === "answer") {
+    const answers = b.answers;
+    if (!Array.isArray(answers) || answers.length > 4 || !answers.every((x) => typeof x === "string" && x.length <= 40)) return json({ error: "Invalid answer" }, 400);
+    const tasks = MD_BANK[mod.key][area];
+    const index = progress[area]?.results.length ?? 0;
+    if (b.index !== index || index >= tasks.length) return json({ error: "Not the current task" }, 409);
+    const task = tasks[index];
+    const g = md.gradeTask(task, answers as string[]);
+    if (g.status === "invalid" || g.status === "form") return json({ status: g.status, parts: g.parts, message: g.message });
+    const p = md.recordAnswer(progress, area, g.status === "correct", new Date().toISOString(), tasks.length);
+    if (!(await mdSave(userId, mod, p, stamp))) return json({ error: "Could not save" }, 409);
+    const areaInfo = mod.areas.find((a) => a.key === area)!;
+    return json({ status: g.status, parts: g.parts, facit: md.facit(task), hint: task.hint ?? areaInfo.hint, areas: mdState(mod, p), next: mdQuestion(mod, p, area) });
+  }
+  return json({ error: "Invalid action" }, 400);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -439,6 +494,7 @@ Deno.serve(async (req) => {
     if (b.game === "algebra") return await algebra(auth.userId, b);
     if (b.game === "kistan") return await kistan(auth.userId, b);
     if (b.game === "geometrigymmet") return await geometrigymmet(auth.userId, b);
+    if (b.game === "mangd") return await mangd(auth.userId, b);
     return json({ error: "Invalid game" }, 400);
   } catch (e) {
     console.error("exercise-task error", e instanceof Error ? e.message : e);

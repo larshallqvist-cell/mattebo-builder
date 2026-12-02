@@ -337,6 +337,13 @@
       "when": 1796210253479,
       "tag": "0047_harden_kistan_read_and_class_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796213403557,
+      "tag": "0048_mangdtraning_progress",
+      "breakpoints": true
     }
   ]
 }

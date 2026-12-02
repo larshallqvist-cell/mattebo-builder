@@ -18,6 +18,7 @@ import { summarize, type EkvationRow } from "@/lib/ekvationStats";
 import { WORLD_NAMES as KISTAN_WORLDS } from "@/lib/kistan";
 import { WORLD_NAMES as SANNOLIKHET_WORLDS } from "@/lib/sannolikhet";
 import { parseProgress as parseGymProgress, STAGES as GYM_STAGES } from "@/lib/geometrigymmet";
+import { MODULES as MD_MODULES, areaKeys as mdAreaKeys, parseProgress as parseMdProgress, summarize as mdSummarize } from "@/lib/mangdtraning";
 import { PAGE_LABELS, formatActiveTime } from "@/lib/studentActivity";
 import { CLASS_GRADES, NOT_STUDENT, classLabel, isClassGrade, type RosterStudent } from "@/lib/studentClasses";
 import {
@@ -40,6 +41,7 @@ type CardData = {
   kistan: { level_id: string; stars: number; best_moves: number }[];
   sannolikhet: { level_id: string; stars: number; best_correct: number }[];
   gym: unknown;
+  mangd: unknown;
   brak: Attempt[];
   ekvation: EkvationRow[];
   fractions: { exercise_id: number; is_correct: boolean; attempt_number: number; hint_used: boolean; answered_at: string }[];
@@ -112,7 +114,7 @@ export default function Elevkort() {
     let cancelled = false;
     setCardLoading(true);
     (async () => {
-      const [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym] = await Promise.all([
+      const [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd] = await Promise.all([
         supabase.from("tabelltest_results").select("score,total,avg_time_ms,passed,input_mode,created_at").eq("user_id", active).order("created_at", { ascending: false }),
         supabase.from("algebra_attempts").select("user_id,session_id,mode,level,is_correct,created_at").eq("user_id", active).order("created_at", { ascending: false }),
         supabase.from("braklabbet_attempts").select("exercise_id,is_correct,attempt_number,hint_used,answered_at").eq("user_id", active).order("answered_at", { ascending: false }),
@@ -129,9 +131,10 @@ export default function Elevkort() {
         supabase.from("linje_attempts").select("user_id,session_id,mode,level,is_correct,created_at").eq("user_id", active).order("created_at", { ascending: false }),
         supabase.from("sannolikhet_progress").select("level_id,stars,best_correct").eq("user_id", active),
         supabase.from("geometrigymmet_progress").select("progress").eq("user_id", active).maybeSingle(),
+        supabase.from("mangdtraning_progress").select("areas").eq("user_id", active).eq("module", "ak6").maybeSingle(),
       ]);
       if (cancelled) return;
-      const results = [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym];
+      const results = [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd];
       if (results.some((r) => r.error)) {
         setError(true);
         setData(null);
@@ -145,6 +148,7 @@ export default function Elevkort() {
           kistan: kistan.data ?? [],
           sannolikhet: sannolikhet.data ?? [],
           gym: gym.data?.progress ?? null,
+          mangd: mangd.data?.areas ?? null,
           linje: (linje.data ?? []) as Attempt[],
           brak: (brak.data ?? []) as Attempt[],
           ekvation: (ekvation.data ?? []) as EkvationRow[],
@@ -358,6 +362,29 @@ export default function Elevkort() {
                 ) : (
                   <p className="text-sm text-muted-foreground">Inga klarade nivåer i Sannolikhetslabbet ännu.</p>
                 )}
+              </section>
+
+              <section className="space-y-2">
+                <h4 className="text-sm font-semibold text-foreground">{MD_MODULES[0].title}</h4>
+                {(() => {
+                  const mod = MD_MODULES[0];
+                  const mp = parseMdProgress(data.mangd, mdAreaKeys(mod));
+                  return (
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {mod.areas.map((a) => {
+                        const s = mdSummarize(mp[a.key]);
+                        const status = s.done === 0 ? "Ej påbörjad" : s.finished ? `Klar · ${s.correct}/${s.total} rätt (${Math.round((s.correct / s.total) * 100)} %)` : `Pågår · uppgift ${s.done}/${s.total}, ${s.correct} rätt`;
+                        return (
+                          <li key={a.key} className="rounded-xl border border-border bg-card px-3 py-2 text-sm">
+                            <p className="font-semibold text-foreground">{a.title}</p>
+                            <p className="text-muted-foreground">{status}</p>
+                            {s.attempt > 0 && <p className="text-xs text-muted-foreground">Försök {s.attempt} · senast {fmtDateTime(s.updatedAt)}</p>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  );
+                })()}
               </section>
 
               <section className="space-y-2">

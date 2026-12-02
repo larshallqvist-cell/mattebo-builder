@@ -4,7 +4,7 @@ import { CHAPTER_SUBTITLES } from "@/config/app";
  *  public.game_visibility; anything without a saved row falls back to the defaults here. */
 export const GAME_KEYS = [
   "drills", "tabellerna", "mathdrop", "brak", "tabelltest",
-  "algebra", "procent", "ekvationer", "koordinater", "sankaskepp", "kistan", "linjen", "sannolikhet", "geometrigymmet",
+  "algebra", "procent", "ekvationer", "koordinater", "sankaskepp", "kistan", "linjen", "sannolikhet", "geometrigymmet", "mangdtraning",
 ] as const;
 export type GameKey = (typeof GAME_KEYS)[number];
 
@@ -23,6 +23,7 @@ export const GAME_LABELS: Record<GameKey, string> = {
   linjen: "Räta linjen",
   sannolikhet: "Sannolikhet",
   geometrigymmet: "Geometrigymmet",
+  mangdtraning: "Mängdträning",
 };
 
 export const VISIBILITY_GRADES = [6, 7, 8, 9] as const;
@@ -40,6 +41,7 @@ export function defaultEnabled(game: GameKey, grade: number): boolean {
   if (game === "kistan") return grade === 6 || grade === 7;
   if (game === "linjen") return grade === 9;
   if (game === "geometrigymmet") return grade === 7;
+  if (game === "mangdtraning") return grade === 6;
   return true;
 }
 
@@ -81,6 +83,13 @@ export function kistanAvailable(grade: number | null | undefined, isAdmin = fals
   if (isAdmin) return true;
   if (grade === null || grade === undefined || grade < 6 || grade > 9) return true;
   return isGameOpenForGrade(rows, "kistan", grade);
+}
+
+/** Students see Mängdträning only when the game matrix has it on in a chapter of their class. */
+export function mangdtraningAvailable(grade: number | null | undefined, isAdmin = false, rows: readonly VisibilityRow[] = []): boolean {
+  if (isAdmin) return true;
+  if (grade === null || grade === undefined || grade < 6 || grade > 9) return true;
+  return isGameOpenForGrade(rows, "mangdtraning", grade);
 }
 
 /** Students see the game only when the game matrix has it on in a chapter of their class. */

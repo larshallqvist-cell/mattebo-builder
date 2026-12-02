@@ -1,7 +1,7 @@
 import PostItVisibilityGate from "@/components/PostItVisibilityGate";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship } from "lucide-react";
+import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks } from "lucide-react";
 import ChapterSections, { ChapterTitle } from "@/components/ChapterHeader";
 import LoginGate from "@/components/LoginGate";
 
@@ -56,6 +56,7 @@ const TOOL_LINKS: { label: string; url: string; icon: typeof Calculator; interna
   { key: "linjen", label: "Räta linjen", url: "/linjen", icon: TrendingUp, internal: true },
   { key: "sannolikhet", label: "Sannolikhet", url: "/sannolikhet", icon: Dices, internal: true },
   { key: "geometrigymmet", label: "Enheter", url: "/geometrigymmet", icon: Ruler, internal: true },
+  { key: "mangdtraning", label: "Mängdträning", url: "/mangdtraning", icon: ListChecks, internal: true },
 ];
 
 const toolBtn =

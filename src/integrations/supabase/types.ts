@@ -765,6 +765,36 @@ export type Database = {
         }
         Relationships: []
       }
+      mangdtraning_progress: {
+        Row: {
+          areas: NonNullable<Json>
+          module: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          areas?: NonNullable<Json>
+          module: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          areas?: NonNullable<Json>
+          module?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mangdtraning_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       postit_visibility: {
         Row: {
           grade: number
