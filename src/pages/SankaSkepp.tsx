@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -370,7 +371,7 @@ export default function SankaSkepp() {
       <div className="arc-clouds" aria-hidden />
       <main className="relative mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6">
         <header className="mb-4 flex items-center justify-between gap-2">
-          <button type="button" onClick={() => (mode === "menu" ? (window.history.length > 1 ? navigate(-1) : navigate("/")) : leave())} className="arc-btn arc-btn-blue arc-pixel h-11 px-3 text-[10px]">◀ {mode === "menu" ? "TILLBAKA" : "MENY"}</button>
+          <button type="button" onClick={() => (mode === "menu" ? navigate(backHomePath()) : leave())} className="arc-btn arc-btn-blue arc-pixel h-11 px-3 text-[10px]">◀ {mode === "menu" ? "TILLBAKA" : "MENY"}</button>
           <h1 className="arc-title arc-pixel text-center text-lg sm:text-3xl">SÄNKA SKEPP</h1>
           <span className="arc-coin" aria-hidden>⭐</span>
         </header>

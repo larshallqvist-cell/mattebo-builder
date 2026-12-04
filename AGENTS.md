@@ -22,3 +22,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `src/lib/`, `supabase/functions/
 
 - Class-page game buttons follow the admin matrix `public.game_visibility` (grade × chapter × game; approved read, admin write). Only overrides are stored; defaults/lookup in src/lib/gameVisibility.ts (tested).
 
+- Game back links use backHomePath() (src/lib/lastGrade.ts) so students return to the last grade page, not the start page.

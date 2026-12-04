@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Lightbulb, Lock, RotateCcw, Star } from "lucide-react";
@@ -267,7 +268,7 @@ const Sannolikhet = () => {
         <section className="sl-board mt-6 rounded-[1.75rem] p-6 text-center">
           <p className="text-4xl">🎲</p>
           <h1 className="mt-2 font-playful text-2xl font-bold">{TITLE} är inte öppet för din klass just nu</h1>
-          <Link to="/" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">Till Mattebo</Link>
+          <Link to={backHomePath()} className="mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">Till Mattebo</Link>
         </section>
       </ExerciseShell>
     );

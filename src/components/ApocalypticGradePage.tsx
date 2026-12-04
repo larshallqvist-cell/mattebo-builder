@@ -1,5 +1,6 @@
+import { rememberGradePage } from "@/lib/lastGrade";
 import PostItVisibilityGate from "@/components/PostItVisibilityGate";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks } from "lucide-react";
 import ChapterSections, { ChapterTitle } from "@/components/ChapterHeader";
@@ -138,6 +139,7 @@ const formatNext = (date: Date) =>
   date.toLocaleString("sv-SE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" });
 
 const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
+  useEffect(() => { rememberGradePage(grade); }, [grade]);
   const [selectedChapter, setSelectedChapter] = useState(() => getChapterFromCookie(grade));
   const [activeRadioChannel, setActiveRadioChannel] = useState<string | null>(null);
   const { nextEvent, events } = useCalendarEvents(grade);

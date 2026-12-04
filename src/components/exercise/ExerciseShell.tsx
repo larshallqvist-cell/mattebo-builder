@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronDown, Settings2, Volume2, VolumeX } from "lucide-react";
@@ -26,7 +27,7 @@ const ExerciseShell = ({ title, current, progress, sound, settings, showRobot = 
     <div className="exercise-light min-h-screen font-nunito">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <Link to="/" aria-label="Tillbaka till Mattebo"
+          <Link to={backHomePath()} aria-label="Tillbaka till Mattebo"
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Mattebo</span>
           </Link>

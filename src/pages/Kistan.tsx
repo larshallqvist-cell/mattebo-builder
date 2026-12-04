@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Lock, RotateCcw, Star, Undo2 } from "lucide-react";
@@ -327,7 +328,7 @@ const Kistan = () => {
           <img src={kistanBoxImg} alt="Kistan" className="mx-auto h-16 w-16 drop-shadow-xl" />
           <h1 className="mt-2 font-playful text-2xl font-bold">Kistan är inte öppen för din klass just nu</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm opacity-90">I din klass övar du med de andra spelen i stället.</p>
-          <Link to="/" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">
+          <Link to={backHomePath()} className="mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">
             Till Mattebo
           </Link>
         </section>

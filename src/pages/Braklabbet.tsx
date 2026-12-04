@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Loader2, LogIn, ShieldX } from "lucide-react";
@@ -115,7 +116,7 @@ const Braklabbet = () => {
     <div className="lab-shell flex h-[100dvh] flex-col">
       <header className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
         <Link
-          to="/"
+          to={backHomePath()}
           className="lab-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-nunito transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />

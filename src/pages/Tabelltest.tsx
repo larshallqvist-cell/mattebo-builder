@@ -1,3 +1,4 @@
+import { backHomePath } from "@/lib/lastGrade";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, LogIn, Mic, MicOff, Trophy } from "lucide-react";
@@ -305,7 +306,7 @@ const Tabelltest = () => {
             <LogIn className="h-4 w-4" /> Logga in med Google
           </Button>
         )}
-        <Link to="/" className="nav-link inline-flex items-center gap-2">
+        <Link to={backHomePath()} className="nav-link inline-flex items-center gap-2">
           <ArrowLeft className="h-4 w-4" /> Tillbaka till Mattebo
         </Link>
       </div>
