@@ -8,6 +8,7 @@ import HeaderGif from "./HeaderGif";
 import LunchMenu from "./LunchMenu";
 import StudentViewToggle from "./StudentViewToggle";
 import ClassPresentationLink from "./ClassPresentationLink";
+import StudentPresentations from "./StudentPresentations";
 import type { CalendarEvent } from "@/hooks/useCalendarEvents";
 
 interface ApocalypticNavProps {
@@ -121,6 +122,8 @@ const ApocalypticNav = ({ centerContent, hideCenter, grade, tint, headerAction, 
           </div>
           </div>
         </div>
+
+        {grade != null && !isAdmin && <StudentPresentations grade={grade} />}
 
         {/* Extra header row: widgets that appear only when there is something to show */}
         {centerContent && !hideCenter && (

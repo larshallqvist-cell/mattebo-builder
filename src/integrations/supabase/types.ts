@@ -814,6 +814,33 @@ export type Database = {
         }
         Relationships: []
       }
+      presentation_access: {
+        Row: {
+          enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_access_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       procent_attempts: {
         Row: {
           created_at: string
@@ -1260,6 +1287,8 @@ export type Database = {
           scope: number
         }[]
       }
+      can_read_presentation_file: { Args: { p_path: string }; Returns: boolean }
+      can_read_presentations: { Args: { p_grade: number }; Returns: boolean }
       fill_missing_classes: {
         Args: Record<PropertyKey, never>
         Returns: number

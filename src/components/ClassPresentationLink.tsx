@@ -54,7 +54,7 @@ const isHtml = (f: File) => /\.html?$/i.test(f.name);
  * sandboxed frame without same-origin access, so its scripts can never reach
  * the signed-in Mattebo session.
  */
-const showHtmlInWindow = (win: Window, html: string, title: string): HTMLElement | null => {
+export const showHtmlInWindow = (win: Window, html: string, title: string): HTMLElement | null => {
   const doc = win.document;
   doc.open();
   doc.write(

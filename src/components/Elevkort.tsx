@@ -14,6 +14,7 @@ import { EKVATION_SELECT } from "@/components/EkvationResults";
 import EkvationTeacherDetail from "@/components/ekvationer/EkvationTeacherDetail";
 import { StudentGoals } from "@/components/SelfAssessmentGoals";
 import StudentAnalysis from "@/components/StudentAnalysis";
+import PresentationAccessToggle from "@/components/PresentationAccessToggle";
 import { summarize, type EkvationRow } from "@/lib/ekvationStats";
 import { WORLD_NAMES as KISTAN_WORLDS } from "@/lib/kistan";
 import { WORLD_NAMES as SANNOLIKHET_WORLDS } from "@/lib/sannolikhet";
@@ -220,6 +221,8 @@ export default function Elevkort() {
             <span className="text-sm text-primary">{classLabel(current.class_grade)}</span>
             <span className="text-xs text-muted-foreground">Senast inloggad {fmtDateTime(current.last_sign_in_at)}</span>
           </div>
+
+          <PresentationAccessToggle key={current.user_id} userId={current.user_id} grade={current.class_grade} />
 
           {cardLoading ? (
             <p className="text-sm text-muted-foreground">Hämtar elevens resultat…</p>
