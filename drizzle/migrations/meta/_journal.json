@@ -351,6 +351,13 @@
       "when": 1796557280584,
       "tag": "0049_individual_presentation_access",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796557898515,
+      "tag": "0050_selected_security_access_rules",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Wand2 } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -28,7 +28,6 @@ export default function StudentClassRoster() {
   const [refresh, setRefresh] = useState(0);
   const [search, setSearch] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [filling, setFilling] = useState(false);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -75,18 +74,6 @@ export default function StudentClassRoster() {
     toast({ title: `${student.full_name} · ${classLabel(grade)}` });
   };
 
-  const fillMissing = async () => {
-    setFilling(true);
-    const { data, error: err } = await supabase.rpc("fill_missing_classes");
-    setFilling(false);
-    if (err) {
-      toast({ title: "Kunde inte fylla i klasser", description: err.message, variant: "destructive" });
-      return;
-    }
-    toast({ title: `Fyllde i klass hos ${data ?? 0} elever` });
-    setRefresh((r) => r + 1);
-  };
-
   if (!isAdmin) return null;
 
   const query = search.trim().toLocaleLowerCase("sv");
@@ -104,15 +91,12 @@ export default function StudentClassRoster() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <Button size="sm" variant="outline" className="gap-1" disabled={filling || missing === 0} onClick={() => void fillMissing()}>
-          <Wand2 className="w-4 h-4" /> Fyll i saknade klasser
-        </Button>
         <Button size="icon" variant="ghost" disabled={loading} aria-label="Uppdatera klasslistan" onClick={() => setRefresh((r) => r + 1)}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Klass föreslås automatiskt från den årskurs personen först var aktiv i – rätta här, och markera föräldrar som "Inte elev". {missing} elever har ingen klass ännu.
+        {missing} elever har ingen klass ännu.
       </p>
 
       {loading ? (

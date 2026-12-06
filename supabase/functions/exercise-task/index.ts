@@ -16,6 +16,7 @@ import * as kist from "../_shared/exercises/kistan.ts";
 import * as gg from "../_shared/exercises/geometrigymmet.ts";
 import * as md from "../_shared/exercises/mangdtraning.ts";
 import { BANK as MD_BANK } from "../_shared/mangdtraningBank.ts";
+import { restrictedGameAvailable, type RestrictedGame } from "../_shared/exercises/restrictedGameAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,6 +26,17 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+
+async function mayUseRestrictedGame(userId: string, game: RestrictedGame): Promise<boolean> {
+  const { data: role, error: roleError } = await admin.from("user_roles").select("id").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  if (roleError) return false;
+  if (role) return true;
+  const { data: profile, error: profileError } = await admin.from("profiles").select("class_grade").eq("id", userId).maybeSingle();
+  if (profileError || !profile) return false;
+  const { data: rows, error: matrixError } = await admin.from("game_visibility").select("grade,chapter,game_key,enabled").eq("game_key", game);
+  if (matrixError) return false;
+  return restrictedGameAvailable(game, profile.class_grade, false, rows ?? []);
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TASK_TTL_MS = 2 * 60 * 60 * 1000; // a task must be answered within 2 hours
@@ -485,6 +497,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return json({ error: "Invalid body" }, 400);
     const b = body as Record<string, unknown>;
+    if (b.game === "kistan" || b.game === "geometrigymmet" || b.game === "sannolikhet") {
+      if (!(await mayUseRestrictedGame(auth.userId, b.game))) return json({ error: "Game not available for your class" }, 403);
+    }
     if (b.game === "procent") return await procent(auth.userId, b);
     if (b.game === "ekvation") return await ekvation(auth.userId, b);
     if (b.game === "koordinat") return await koordinat(auth.userId, b);

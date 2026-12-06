@@ -1,4 +1,5 @@
 import { CHAPTER_SUBTITLES } from "@/config/app";
+import { restrictedDefault, restrictedGameAvailable } from "./restrictedGameAccess";
 
 /** Which game buttons each class sees per chapter. Teacher overrides live in
  *  public.game_visibility; anything without a saved row falls back to the defaults here. */
@@ -38,9 +39,8 @@ export interface VisibilityRow {
 
 /** Defaults before the teacher changes anything: every game on, except Kistan only in Åk 6–7, Räta linjen only in Åk 9 and Geometrigymmet only in Åk 7. */
 export function defaultEnabled(game: GameKey, grade: number): boolean {
-  if (game === "kistan") return grade === 6 || grade === 7;
+  if (game === "kistan" || game === "geometrigymmet" || game === "sannolikhet") return restrictedDefault(game, grade);
   if (game === "linjen") return grade === 9;
-  if (game === "geometrigymmet") return grade === 7;
   if (game === "mangdtraning") return grade === 6;
   return true;
 }
@@ -80,9 +80,7 @@ export function isGameOpenForGrade(rows: readonly VisibilityRow[], game: GameKey
  *  (från början Åk 6 och 7, se src/lib/gameVisibility.ts). Lärare, vårdnadshavare (0) och
  *  elever utan registrerad klass (null) släpps igenom. */
 export function kistanAvailable(grade: number | null | undefined, isAdmin = false, rows: readonly VisibilityRow[] = []): boolean {
-  if (isAdmin) return true;
-  if (grade === null || grade === undefined || grade < 6 || grade > 9) return true;
-  return isGameOpenForGrade(rows, "kistan", grade);
+  return restrictedGameAvailable("kistan", grade, isAdmin, rows);
 }
 
 /** Students see Mängdträning only when the game matrix has it on in a chapter of their class. */
@@ -94,7 +92,5 @@ export function mangdtraningAvailable(grade: number | null | undefined, isAdmin 
 
 /** Students see the game only when the game matrix has it on in a chapter of their class. */
 export function geometrigymmetAvailable(grade: number | null | undefined, isAdmin = false, rows: readonly VisibilityRow[] = []): boolean {
-  if (isAdmin) return true;
-  if (grade === null || grade === undefined || grade < 6 || grade > 9) return true;
-  return isGameOpenForGrade(rows, "geometrigymmet", grade);
+  return restrictedGameAvailable("geometrigymmet", grade, isAdmin, rows);
 }
