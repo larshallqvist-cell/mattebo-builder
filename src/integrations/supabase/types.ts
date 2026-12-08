@@ -455,6 +455,95 @@ export type Database = {
         }
         Relationships: []
       }
+      fem_snabba_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          correct: NonNullable<Json>
+          created_at: string
+          id: string
+          reviewed_at: string | null
+          round_id: string
+          score: number
+          teacher_note: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          correct: NonNullable<Json>
+          created_at?: string
+          id?: string
+          reviewed_at?: string | null
+          round_id: string
+          score?: number
+          teacher_note?: string
+          total?: number
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          correct?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          reviewed_at?: string | null
+          round_id?: string
+          score?: number
+          teacher_note?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fem_snabba_responses_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "fem_snabba_rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fem_snabba_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fem_snabba_rounds: {
+        Row: {
+          created_at: string
+          created_by: string
+          grade: number
+          id: string
+          is_open: boolean
+          pack_key: string
+          questions: NonNullable<Json>
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          grade: number
+          id?: string
+          is_open?: boolean
+          pack_key: string
+          questions: NonNullable<Json>
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          grade?: number
+          id?: string
+          is_open?: boolean
+          pack_key?: string
+          questions?: NonNullable<Json>
+          title?: string
+        }
+        Relationships: []
+      }
       game_visibility: {
         Row: {
           chapter: number
@@ -1329,6 +1418,31 @@ export type Database = {
           scope: number
         }[]
       }
+      open_fem_snabba: {
+        Args: {
+          p_grade: number
+          p_pack: string
+          p_questions: Json
+          p_teacher: string
+          p_title: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string
+          grade: number
+          id: string
+          is_open: boolean
+          pack_key: string
+          questions: NonNullable<Json>
+          title: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fem_snabba_rounds"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       procent_leaderboard: {
         Args: { p_mode: string }
         Returns: {
@@ -1375,6 +1489,32 @@ export type Database = {
         Returns: undefined
       }
       start_tabelltest: { Args: { p_input_mode: string }; Returns: Json }
+      submit_fem_snabba: {
+        Args: {
+          p_answers: Json
+          p_correct: Json
+          p_round: string
+          p_user: string
+        }
+        Returns: {
+          answers: NonNullable<Json>
+          correct: NonNullable<Json>
+          created_at: string
+          id: string
+          reviewed_at: string | null
+          round_id: string
+          score: number
+          teacher_note: string
+          total: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fem_snabba_responses"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "user"

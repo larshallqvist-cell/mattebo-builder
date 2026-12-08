@@ -358,6 +358,13 @@
       "when": 1796557898515,
       "tag": "0050_selected_security_access_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796774033798,
+      "tag": "0051_fem_snabba_exit_tickets",
+      "breakpoints": true
     }
   ]
 }
