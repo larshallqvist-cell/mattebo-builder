@@ -1,2 +1,2 @@
 export { complete } from "../../supabase/functions/_shared/femSnabba";
-export type { Answer, Question, Figure, PublicPack, Round, Submission, Marking } from "../../supabase/functions/_shared/femSnabba";
+export type { Answer, Question, Figure, PublicPack, Pack, Round, Submission, Marking } from "../../supabase/functions/_shared/femSnabba";

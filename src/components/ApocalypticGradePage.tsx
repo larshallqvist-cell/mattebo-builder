@@ -2,7 +2,7 @@ import { rememberGradePage } from "@/lib/lastGrade";
 import PostItVisibilityGate from "@/components/PostItVisibilityGate";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks } from "lucide-react";
+import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks, Zap } from "lucide-react";
 import ChapterSections, { ChapterTitle } from "@/components/ChapterHeader";
 import LoginGate from "@/components/LoginGate";
 
@@ -58,6 +58,7 @@ const TOOL_LINKS: { label: string; url: string; icon: typeof Calculator; interna
   { key: "sannolikhet", label: "Sannolikhet", url: "/sannolikhet", icon: Dices, internal: true },
   { key: "geometrigymmet", label: "Enheter", url: "/geometrigymmet", icon: Ruler, internal: true },
   { key: "mangdtraning", label: "Mängdträning", url: "/mangdtraning", icon: ListChecks, internal: true },
+  { key: "femsnabba", label: "Fem snabba", url: "/femsnabba", icon: Zap, internal: true },
 ];
 
 const toolBtn =

@@ -19,7 +19,7 @@ export function FemFigure({ figure }: { figure: Figure }) {
     </g>
     <g fill="currentColor" className="font-nunito text-sm" textAnchor="middle">
       <text x="150" y={figure.kind === "circle" || figure.kind === "cylinder" ? 15 : 163}>{a}</text>
-      {b && <text x="figure.kind" y="82" textAnchor="start" transform="translate(240 0)">{b}</text>}
+      {b && <text x="250" y="82" textAnchor="start">{b}</text>}
       {c && <text x="100" y="18">{c}</text>}
     </g>
   </svg>;

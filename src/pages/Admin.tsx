@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/table";
 import {
   Check, X, ArrowLeft, Shield, Trash2, Pencil, ClipboardList,
-  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2,
+  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap,
 } from "lucide-react";
 import SelfAssessmentGoals from "@/components/SelfAssessmentGoals";
 import { Link, Navigate } from "react-router-dom";
@@ -35,6 +35,7 @@ import StudentClassRoster from "@/components/StudentClassRoster";
 import Elevkort from "@/components/Elevkort";
 import ExamSheetsEditor from "@/components/ExamSheetsEditor";
 import GameVisibilityMatrix from "@/components/GameVisibilityMatrix";
+import FemSnabbaTeacher from "@/components/FemSnabbaTeacher";
 
 interface AccessRequest {
   id: string;
@@ -211,6 +212,9 @@ const Admin = () => {
         </CollapsibleAdminSection>
         <CollapsibleAdminSection title="Spel per klass och kapitel" icon={<Gamepad2 className="w-5 h-5" />}>
           <GameVisibilityMatrix />
+        </CollapsibleAdminSection>
+        <CollapsibleAdminSection title="Fem snabba" icon={<Zap className="w-5 h-5" />}>
+          <FemSnabbaTeacher />
         </CollapsibleAdminSection>
         </div>
 

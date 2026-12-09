@@ -43,6 +43,7 @@ type CardData = {
   sannolikhet: { level_id: string; stars: number; best_correct: number }[];
   gym: unknown;
   mangd: unknown;
+  femsnabba: { round_id: string; created_at: string; answers: unknown[]; correct: (boolean | null)[]; score: number; total: number; teacher_note: string; reviewed_at: string | null; rounds: { grade: number; pack_key: string; title: string; is_open: boolean } | null }[];
   brak: Attempt[];
   ekvation: EkvationRow[];
   fractions: { exercise_id: number; is_correct: boolean; attempt_number: number; hint_used: boolean; answered_at: string }[];
@@ -115,7 +116,7 @@ export default function Elevkort() {
     let cancelled = false;
     setCardLoading(true);
     (async () => {
-      const [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd] = await Promise.all([
+      const [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd, femsnabba, femrounds] = await Promise.all([
         supabase.from("tabelltest_results").select("score,total,avg_time_ms,passed,input_mode,created_at").eq("user_id", active).order("created_at", { ascending: false }),
         supabase.from("algebra_attempts").select("user_id,session_id,mode,level,is_correct,created_at").eq("user_id", active).order("created_at", { ascending: false }),
         supabase.from("braklabbet_attempts").select("exercise_id,is_correct,attempt_number,hint_used,answered_at").eq("user_id", active).order("answered_at", { ascending: false }),
@@ -133,9 +134,11 @@ export default function Elevkort() {
         supabase.from("sannolikhet_progress").select("level_id,stars,best_correct").eq("user_id", active),
         supabase.from("geometrigymmet_progress").select("progress").eq("user_id", active).maybeSingle(),
         supabase.from("mangdtraning_progress").select("areas").eq("user_id", active).eq("module", "ak6").maybeSingle(),
+        supabase.from("fem_snabba_responses").select("round_id,created_at,answers,correct,score,total,teacher_note,reviewed_at").eq("user_id", active).order("created_at", { ascending: false }).limit(20),
+        supabase.from("fem_snabba_rounds").select("id,grade,pack_key,title,is_open"),
       ]);
       if (cancelled) return;
-      const results = [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd];
+      const results = [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd, femsnabba, femrounds];
       if (results.some((r) => r.error)) {
         setError(true);
         setData(null);
@@ -150,6 +153,10 @@ export default function Elevkort() {
           sannolikhet: sannolikhet.data ?? [],
           gym: gym.data?.progress ?? null,
           mangd: mangd.data?.areas ?? null,
+          femsnabba: ((femsnabba.data ?? []) as Omit<CardData["femsnabba"][number], "rounds">[]).map((r) => ({
+            ...r,
+            rounds: ((femrounds.data ?? []) as { id: string; grade: number; pack_key: string; title: string; is_open: boolean }[]).find((x) => x.id === r.round_id) ?? null,
+          })),
           linje: (linje.data ?? []) as Attempt[],
           brak: (brak.data ?? []) as Attempt[],
           ekvation: (ekvation.data ?? []) as EkvationRow[],
@@ -388,6 +395,32 @@ export default function Elevkort() {
                     </ul>
                   );
                 })()}
+              </section>
+
+              <section className="space-y-2">
+                <h4 className="text-sm font-semibold text-foreground">Fem snabba</h4>
+                {data.femsnabba.length ? (
+                  <ul className="space-y-2">
+                    {data.femsnabba.map((r) => (
+                      <li key={`${r.round_id}-${r.created_at}`} className="rounded-xl border border-border bg-card px-3 py-2 text-sm">
+                        <p className="font-semibold text-foreground">
+                          {r.rounds?.title ?? "Omgång"} · Åk {r.rounds?.grade ?? "?"} · {r.score} av {r.total} rätt · {fmtDateTime(r.created_at)}
+                        </p>
+                        <ol className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                          {(r.answers as (string | string[])[]).map((a, i) => (
+                            <li key={i}>
+                              {i + 1}. {Array.isArray(a) ? a.join(" · ") : a}
+                              {r.correct[i] === true ? " · rätt" : r.correct[i] === false ? " · fel" : " · förklaring"}
+                            </li>
+                          ))}
+                        </ol>
+                        {r.teacher_note && <p className="mt-1 text-xs text-muted-foreground">Kommentar: {r.teacher_note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Inga Fem snabba-svar ännu.</p>
+                )}
               </section>
 
               <section className="space-y-2">

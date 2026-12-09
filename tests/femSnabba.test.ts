@@ -50,6 +50,18 @@ describe("Fem snabba: färdiga standardpaket", () => {
     answers[3] = ["50 kr", "30 kr", "10 kr"];
     expect(gradePack(pack, answers).correct).toEqual([false, true, true, false, null]);
   });
+  test("en omgång innehåller exakt publicPackens frågor utan facit", () => {
+    const pack = PACKS.find((p) => p.key === "ak6-3-1-v1");
+    if (!pack) throw new Error("Paket saknas");
+    const safe = publicPack(pack);
+    const round = { id: "r1", grade: pack.grade, pack_key: pack.key, title: pack.title, questions: safe.questions, is_open: true, created_at: new Date().toISOString() };
+    expect(round.questions).toEqual(pack.questions);
+    expect(round.questions.length).toBe(5);
+    expect(JSON.stringify(round)).not.toContain("marking");
+    // Det autorättade korta svaret får inte finnas i frågan (siffran kan annars råka ingå i ett synligt svarsalternativ).
+    const shortQuestion = JSON.stringify(round.questions.find((q) => q.kind === "short") ?? {});
+    expect(shortQuestion).not.toContain(pack.marking[2].answer ?? "");
+  });
   test("geometrins centrala räknefrågor har korrekta konkreta värden", () => {
     const expected: Record<string, string> = { "ak7-3-3-v1": "115", "ak7-3-4-v1": "70", "ak7-3-5-v1": "20", "ak7-3-6-v1": "12", "ak8-3-2-v1": "12.56", "ak8-3-3-v1": "24", "ak8-3-4-v1": "2.5", "ak8-3-5-v1": "24", "ak8-3-6-v1": "62.8" };
     for (const [key, answer] of Object.entries(expected)) expect(PACKS.find((p) => p.key === key)?.marking[2].answer).toBe(answer);
