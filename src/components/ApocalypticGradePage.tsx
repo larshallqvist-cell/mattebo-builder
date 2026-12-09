@@ -113,7 +113,7 @@ const ToolsGrid = ({ grade, chapter, onChannelChange }: { grade: number; chapter
         internal ? (
           <span key={url} {...floatWrap(i)}>
             <ToolHalo i={i + 1} />
-            <Link to={url} className={toolBtn} style={pastel(i + 1)}>
+            <Link to={url === "/femsnabba" ? `${url}?grade=${grade}` : url} className={toolBtn} style={pastel(i + 1)}>
               <Icon className="h-5 w-5" />
               {label}
             </Link>

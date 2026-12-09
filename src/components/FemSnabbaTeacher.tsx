@@ -38,9 +38,9 @@ function PackView({ questions, marking }: { questions: Question[]; marking?: Mar
 }
 
 /** Admin: preview a ready pack, open it for the class, close it and read the answers. */
-const FemSnabbaTeacher = () => {
+const FemSnabbaTeacher = ({ initialGrade = 6 }: { initialGrade?: number }) => {
   const { toast } = useToast();
-  const [grade, setGrade] = useState(6);
+  const [grade, setGrade] = useState(initialGrade);
   const [packs, setPacks] = useState<PublicPack[]>([]);
   const [packsError, setPacksError] = useState("");
   const [preview, setPreview] = useState<PublicPack | null>(null);

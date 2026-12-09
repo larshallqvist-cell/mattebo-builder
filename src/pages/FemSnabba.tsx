@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ExerciseShell from "@/components/exercise/ExerciseShell";
 import FemSnabbaQuestion from "@/components/FemSnabbaQuestion";
+import FemSnabbaTeacher from "@/components/FemSnabbaTeacher";
 import { femAction, useFemSnabba } from "@/hooks/useFemSnabba";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +17,9 @@ const TITLE = "Fem snabba";
 /** The student's five questions, one at a time, with a clear submit at the end. */
 const FemSnabba = () => {
   const { user, isAdmin, accessStatus } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedGrade = Number(searchParams.get("grade"));
+  const teacherGrade = [6, 7, 8, 9].includes(requestedGrade) ? requestedGrade : 6;
   const [ownGrade, setOwnGrade] = useState<number | null | undefined>(undefined);
   const visibility = useGameVisibility(ownGrade && ownGrade >= 6 ? ownGrade : null);
   const { rounds, responses, loading, error, reload } = useFemSnabba(ownGrade ?? null);
@@ -44,6 +49,15 @@ const FemSnabba = () => {
 
   if (accessStatus !== "approved" || ownGrade === undefined || (ownGrade !== null && ownGrade >= 6 && !visibility.loaded)) {
     return <ExerciseShell title={TITLE}><p className="py-16 text-center text-sm text-muted-foreground">Laddar …</p></ExerciseShell>;
+  }
+  if (isAdmin) {
+    return (
+      <ExerciseShell title={TITLE}>
+        <section className="exercise-card mt-4 rounded-3xl p-4 sm:p-6">
+          <FemSnabbaTeacher key={teacherGrade} initialGrade={teacherGrade} />
+        </section>
+      </ExerciseShell>
+    );
   }
   if (!femsnabbaAvailable(ownGrade, isAdmin, visibility.rows)) {
     return (
