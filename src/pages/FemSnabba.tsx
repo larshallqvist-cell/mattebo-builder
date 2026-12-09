@@ -32,8 +32,9 @@ const FemSnabba = () => {
   }, [user]);
 
   const active = rounds.find((r) => r.is_open) ?? null;
-  const own = responses.find((r) => r.round_id === active?.id) ?? null;
   const closed = rounds.find((r) => !r.is_open && responses.some((x) => x.round_id === r.id)) ?? null;
+  // Elevens senaste svar: i den öppna omgången, annars i den senast stängda, så att resultatet alltid går att läsa.
+  const own = responses.find((r) => r.round_id === active?.id) ?? (closed ? responses.find((r) => r.round_id === closed.id) : null);
 
   useEffect(() => {
     setIndex(0); setAnswers([]); setMessage(""); setMarking(null);

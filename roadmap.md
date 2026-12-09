@@ -1,11 +1,12 @@
 # Roadmap
 
 ## Fem snabba
-- [ ] Färdiga kapitel 3-paket för Åk 6–9, fem grundläggande frågor per delkapitel.
-- [ ] Lärarens förhandsgranskning, start/stäng och elevsvar med manuella kommentarer.
-- [ ] Elevens fem frågor med flerval, inskrivning, matchning och egen förklaring.
-- [ ] Säker serverrättning, egen svarshistorik och resultat i Elevkortet.
-- [ ] Testa riktig lärar-/elevomgång, behörigheter och mobilvy.
+- [x] Färdiga kapitel 3-paket för Åk 6–9, fem grundläggande frågor per delkapitel.
+- [x] Lärarens förhandsgranskning, start/stäng och elevsvar med manuella kommentarer.
+- [x] Elevens fem frågor med flerval, inskrivning, matchning och egen förklaring.
+- [x] Säker serverrättning, egen svarshistorik och resultat i Elevkortet.
+- [x] Testa riktig lärar-/elevomgång och behörigheter (elev svarar, lärare kommenterar och stänger, facit efter stängning).
+- [ ] Mobilvy för elevens fem frågor och lärarvyn.
 
 ## Valda säkerhetsfynd
 - [x] Stoppa läsning av de sju valda resultattabellerna efter indraget godkännande.
