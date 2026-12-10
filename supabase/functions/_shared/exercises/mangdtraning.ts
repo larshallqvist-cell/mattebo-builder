@@ -22,7 +22,7 @@ export const TASKS_PER_AREA = 60;
 
 export const MODULES: Module[] = [
   {
-    key: "ak6", title: "Mängdträning åk 6", grade: 6,
+    key: "ak6", title: "Mängdträning", grade: 6,
     areas: [
       { key: "brak_blandad", title: "Bråkform och blandad form", short: "Bråk ↔ blandad", hint: "Dela täljaren med nämnaren. Antalet hela blir heltalsdelen och resten blir ny täljare. Baklänges: hela · nämnaren + täljaren." },
       { key: "brak_decimal", title: "Bråk, blandad form och decimalform", short: "Bråk ↔ decimal", hint: "Tänk tiondelar, hundradelar och tusendelar: 0,25 = 25/100 = 1/4. Förkorta så långt det går." },
