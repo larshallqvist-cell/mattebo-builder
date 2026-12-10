@@ -1,6 +1,25 @@
 import { describe, expect, test } from "bun:test";
 import { PACKS } from "../supabase/functions/_shared/femSnabbaBank";
 import { complete, gradePack, publicPack } from "../supabase/functions/_shared/femSnabba";
+import { responseForRound } from "../src/lib/femSnabba";
+
+describe("Fem snabba: svar hör till rätt omgång", () => {
+  const old = { round_id: "old", score: 3 };
+  const current = { round_id: "new", score: 4 };
+  test("en ny obesvarad omgång blockeras inte av ett gammalt svar", () => {
+    expect(responseForRound([old], "new", "old")).toBeNull();
+  });
+  test("en besvarad öppen omgång visar sitt eget svar", () => {
+    expect(responseForRound([old, current], "new", "old")).toBe(current);
+  });
+  test("senaste stängda resultatet visas när ingen omgång är öppen", () => {
+    expect(responseForRound([old], null, "old")).toBe(old);
+  });
+  test("utan omgång eller svar finns inget resultat", () => {
+    expect(responseForRound([old], null, null)).toBeNull();
+    expect(responseForRound([], "new", "old")).toBeNull();
+  });
+});
 
 describe("Fem snabba: färdiga standardpaket", () => {
   test("kapitel 3 har ett paket för alla 25 delkapitel i Åk 6–9", () => {

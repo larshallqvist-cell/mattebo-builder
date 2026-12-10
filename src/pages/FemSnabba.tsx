@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useGameVisibility } from "@/hooks/useGameVisibility";
 import { femsnabbaAvailable } from "@/lib/gameVisibility";
-import { complete, type Answer, type Marking, type Submission } from "@/lib/femSnabba";
+import { complete, responseForRound, type Answer, type Marking, type Submission } from "@/lib/femSnabba";
 
 const TITLE = "Fem snabba";
 
@@ -39,7 +39,7 @@ const FemSnabba = () => {
   const active = rounds.find((r) => r.is_open) ?? null;
   const closed = rounds.find((r) => !r.is_open && responses.some((x) => x.round_id === r.id)) ?? null;
   // Elevens senaste svar: i den öppna omgången, annars i den senast stängda, så att resultatet alltid går att läsa.
-  const own = responses.find((r) => r.round_id === active?.id) ?? (closed ? responses.find((r) => r.round_id === closed.id) : null);
+  const own = responseForRound(responses, active?.id ?? null, closed?.id ?? null);
 
   useEffect(() => {
     setIndex(0); setAnswers([]); setMessage(""); setMarking(null);
