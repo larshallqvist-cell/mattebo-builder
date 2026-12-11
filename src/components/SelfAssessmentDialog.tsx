@@ -20,7 +20,7 @@ interface Props {
 }
 
 /** One sub-chapter at a time, one "Jag kan …" statement per card; the last answer saves. */
-const OPTION_TONES = ["--pastel-4", "--pastel-5", "--pastel-1"];
+const OPTION_TONES = ["--selfcheck-help", "--selfcheck-mid", "--selfcheck-secure"];
 
 const SelfAssessmentDialog = ({ grade, chapter, sections, markedIndex, pulse = false }: Props) => {
   const { user, accessStatus, isAdmin } = useAuth();

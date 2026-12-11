@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const CHAPTERS = [1, 2, 3, 4, 5];
-const LEVEL_COLOR = ["var(--survey-bad)", "var(--survey-mid)", "var(--survey-good)"];
+const LEVEL_COLOR = ["var(--selfcheck-help)", "var(--selfcheck-mid)", "var(--selfcheck-secure)"];
 const SELECT = "user_id, grade, chapter, section_index, ratings, updated_at";
 
 type SectionMap = Map<string, string[]>; // "grade-chapter" -> sub-chapter names
@@ -22,7 +22,7 @@ const loadSections = async (): Promise<SectionMap> => {
   return new Map((data ?? []).map((r) => [`${r.grade}-${r.chapter}`, r.sections ?? []]));
 };
 
-/** Horizontal stacked bar: red-ish = med hjälp, yellow = ganska säker, green = helt säker. */
+/** Horizontal stacked bar: gulröd = med hjälp, mellangrön = ganska säker, blågrön = full koll. */
 export const GoalBar = ({ dist, label, sub, thin }: { dist: Dist; label: string; sub?: string; thin?: boolean }) => (
   <div className="grid grid-cols-[minmax(0,9rem)_1fr_3.25rem] items-center gap-2 sm:grid-cols-[minmax(0,13rem)_1fr_3.5rem]">
     <div className="min-w-0">

@@ -88,6 +88,11 @@
     --survey-mid: 42 85% 68%;
     --survey-bad: 6 62% 68%;
 
+    /* Självskattningens tre svarssteg: med hjälp / ganska säker / full koll */
+    --selfcheck-help: 14 82% 66%;
+    --selfcheck-mid: 145 45% 60%;
+    --selfcheck-secure: 176 55% 52%;
+
 
 
 
