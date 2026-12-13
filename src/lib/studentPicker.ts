@@ -2,6 +2,15 @@ export interface PickerStudent { id: string; name: string }
 export type PickerGroup = "all" | "8A" | "8B";
 export interface PickerDay { day: string; absent: string[]; drawn: string[] }
 
+/** Use the whole class, not attendance or groups, so labels stay stable. */
+export function pickerDisplayNames(students: PickerStudent[]): Map<string, string> {
+  const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+  const key = (name: string) => firstName(name).normalize("NFC").toLocaleLowerCase("sv-SE");
+  const counts = new Map<string, number>();
+  for (const student of students) counts.set(key(student.name), (counts.get(key(student.name)) ?? 0) + 1);
+  return new Map(students.map((student) => [student.id, (counts.get(key(student.name)) ?? 0) > 1 ? student.name.trim() : firstName(student.name)]));
+}
+
 /** Studio keeps the same easing but finishes 1.8 seconds sooner. */
 export function pickerTickDelay(index: number, studio = false): number {
   return (45 + Math.pow(index / 34, 3) * 520) * (studio ? 0.7099 : 1);

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
+import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, pickerDisplayNames, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
 
 export default function StudentPicker({ grade, events }: { grade: number; events: CalendarEvent[] }) {
   const { isAdmin, user } = useAuth();
@@ -26,6 +26,8 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
   const [open, setOpen] = useState(studio);
   const [collapsed, setCollapsed] = useState(false);
   const [students, setStudents] = useState<PickerStudent[]>([]);
+  const displayNames = useMemo(() => pickerDisplayNames(students), [students]);
+  const shownName = (student: PickerStudent | null | undefined) => student ? displayNames.get(student.id) ?? student.name : undefined;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -164,7 +166,7 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
     {!collapsed && <>
       <div className="studio-draw-name" aria-live={spinning ? "off" : "polite"} aria-atomic="true" data-testid="studio-drawn-name">
         <motion.span key={spinning ? spinNumber : display?.id ?? "ready"} initial={reduceMotion ? false : spinning ? { y: -8, opacity: .45 } : { scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ duration: spinning ? .04 : .2 }}>
-          {loading ? "Hämtar elever…" : error ? "Kunde inte hämta eleverna" : spinning ? reel[spinNumber]?.name : display?.name ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
+          {loading ? "Hämtar elever…" : error ? "Kunde inte hämta eleverna" : spinning ? shownName(reel[spinNumber]) : shownName(display) ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
         </motion.span>
       </div>
       <footer className="studio-draw-footer">
@@ -215,10 +217,10 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
                 <Dices className={`h-12 w-12 shrink-0 text-primary ${spinning ? "motion-safe:animate-bounce" : ""}`} aria-hidden="true" />
                 <div className="relative h-40 w-full shrink-0 overflow-hidden border-y-2 border-primary/30 sm:h-52" aria-label={spinning ? "Namnen snurrar" : undefined}>
                   {spinning ? <div aria-hidden="true" className="flex h-full items-center justify-center px-3">
-                    <motion.p key={spinNumber} initial={reduceMotion ? false : { y: "-60%", opacity: 0.4 }} animate={{ y: "0%", opacity: 1 }} transition={{ duration: 0.04 }} className="w-full break-words font-sora text-3xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">{reel[spinNumber]?.name}</motion.p>
+                    <motion.p key={spinNumber} initial={reduceMotion ? false : { y: "-60%", opacity: 0.4 }} animate={{ y: "0%", opacity: 1 }} transition={{ duration: 0.04 }} className="w-full break-words font-sora text-3xl font-bold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">{shownName(reel[spinNumber])}</motion.p>
                   </div> : <div className="flex h-full items-center justify-center px-3" aria-live="polite" aria-atomic="true">
                     <motion.p key={display?.id ?? "ready"} initial={reduceMotion || !display ? false : { scale: 0.94 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 240, damping: 16 }} className={`w-full break-words font-sora text-3xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl ${display ? "text-accent" : "text-foreground"}`}>
-                      {display?.name ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
+                      {shownName(display) ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
                     </motion.p>
                   </div>}
                   {spinning && <>

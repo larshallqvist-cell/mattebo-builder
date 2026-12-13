@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay } from "../src/lib/studentPicker";
+import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, pickerDisplayNames } from "../src/lib/studentPicker";
 
 const students = [
   { id: "1", name: "Anna Öberg" }, { id: "2", name: "Zara Andersson" },
@@ -7,6 +7,21 @@ const students = [
   { id: "5", name: "Eva Svensson" },
 ];
 describe("glasspinneburken", () => {
+  test("unika förnamn visas utan efternamn", () => {
+    expect(pickerDisplayNames(students).get("1")).toBe("Anna");
+    expect(pickerDisplayNames([{ id: "a", name: "  Anna-Lisa  Berg " }]).get("a")).toBe("Anna-Lisa");
+  });
+  test("två Elsa med samma efternamnsinitial får hela namnet", () => {
+    const names = pickerDisplayNames([{ id: "a", name: "Elsa Svensson" }, { id: "b", name: "Elsa Sandberg" }, { id: "c", name: "Bo Berg" }]);
+    expect(names.get("a")).toBe("Elsa Svensson");
+    expect(names.get("b")).toBe("Elsa Sandberg");
+    expect(names.get("c")).toBe("Bo");
+  });
+  test("förnamnskrockar upptäcks även med olika versaler och extra mellanslag", () => {
+    const names = pickerDisplayNames([{ id: "a", name: " Elsa Svensson " }, { id: "b", name: "elsa  Sandberg" }]);
+    expect(names.get("a")).toBe("Elsa Svensson");
+    expect(names.get("b")).toBe("elsa  Sandberg");
+  });
   test("Studio-snurren är 1,5–2 sekunder kortare och bromsar fortfarande in", () => {
     const total = (studio: boolean) => Array.from({ length: 35 }, (_, i) => pickerTickDelay(i, studio)).reduce((a, b) => a + b, 0);
     expect(total(false) - total(true)).toBeGreaterThanOrEqual(1500);
