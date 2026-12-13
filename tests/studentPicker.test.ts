@@ -17,6 +17,11 @@ describe("glasspinneburken", () => {
     expect(names.get("b")).toBe("Elsa Sandberg");
     expect(names.get("c")).toBe("Bo");
   });
+  test("dubbla poster med samma fullständiga namn ger inte falsk förnamnskrock", () => {
+    const names = pickerDisplayNames([{ id: "a", name: "Max Hurtig" }, { id: "b", name: " max  hurtig " }]);
+    expect(names.get("a")).toBe("Max");
+    expect(names.get("b")).toBe("max");
+  });
   test("förnamnskrockar upptäcks även med olika versaler och extra mellanslag", () => {
     const names = pickerDisplayNames([{ id: "a", name: " Elsa Svensson " }, { id: "b", name: "elsa  Sandberg" }]);
     expect(names.get("a")).toBe("Elsa Svensson");

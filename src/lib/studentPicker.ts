@@ -6,9 +6,15 @@ export interface PickerDay { day: string; absent: string[]; drawn: string[] }
 export function pickerDisplayNames(students: PickerStudent[]): Map<string, string> {
   const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
   const key = (name: string) => firstName(name).normalize("NFC").toLocaleLowerCase("sv-SE");
-  const counts = new Map<string, number>();
-  for (const student of students) counts.set(key(student.name), (counts.get(key(student.name)) ?? 0) + 1);
-  return new Map(students.map((student) => [student.id, (counts.get(key(student.name)) ?? 0) > 1 ? student.name.trim() : firstName(student.name)]));
+  const names = new Map<string, Set<string>>();
+  for (const student of students) {
+    const first = key(student.name);
+    const full = student.name.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("sv-SE");
+    if (!names.has(first)) names.set(first, new Set());
+    names.get(first)!.add(full);
+  }
+  // Identical full-name records cannot be distinguished by adding a surname.
+  return new Map(students.map((student) => [student.id, (names.get(key(student.name))?.size ?? 0) > 1 ? student.name.trim() : firstName(student.name)]));
 }
 
 /** Studio keeps the same easing but finishes 1.8 seconds sooner. */
