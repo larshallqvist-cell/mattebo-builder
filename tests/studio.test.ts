@@ -209,3 +209,16 @@ describe("träddiagram", () => {
     expect(html.match(/<\/script>/g)?.length).toBe(1);
   });
 });
+
+import { layoutTree as _layout } from "../src/lib/studio";
+test("breda träd med korta etiketter ritas tätt så att texten förblir läsbar", () => {
+  const perm = (items: string[], depth: number, used: string[] = []): any[] => items.filter((i) => !used.includes(i)).map((i) => ({ label: i, children: depth > 1 ? perm(items, depth - 1, [...used, i]) : [] }));
+  const codes = _layout({ show: "solution", nodes: perm(["0", "1", "2", "3"], 3) });
+  expect(codes.nodes.filter((n) => n.level === 3).length).toBe(24);
+  expect(codes.width).toBeLessThan(1000);
+  // A long label above several leaves must not widen every leaf, but still may not collide with its neighbour.
+  const wide = _layout({ show: "solution", nodes: ["Jordgubbe", "Hallonsylt"].map((label) => ({ label, children: ["A", "B", "C"].map((l) => ({ label: l, children: [] })) })) });
+  const [a, b] = wide.nodes.filter((n) => n.level === 1).sort((x, y) => x.x - y.x);
+  expect(b.x - a.x).toBeGreaterThanOrEqual("Hallonsylt".length * 12 + 18);
+  expect(wide.width).toBeLessThan(6 * 72);
+});

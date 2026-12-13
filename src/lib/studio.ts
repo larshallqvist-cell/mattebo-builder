@@ -120,13 +120,15 @@ const LEVEL_HEIGHT = 100;
 export const layoutTree = (tree: StudioTree): TreeLayout => {
   const nodes: LaidNode[] = [];
   const edges: LaidEdge[] = [];
-  let widest = 0;
+  // A leaf slot is only as wide as the labels need: a wide label higher up is shared by
+  // all leaves below it, so broad trees with short labels stay large enough to read.
+  let unit = 40;
   const measure = (list: TreeNode[]) => list.forEach((n) => {
-    widest = Math.max(widest, n.icon ? n.label.length * 8 + 14 : n.label.length * 12 + 18);
+    const own = n.icon ? Math.max(46, n.label.length * 8 + 14) : n.label.length * 12 + 18;
+    unit = Math.max(unit, own / (n.children.length ? treeLeaves(n.children) : 1));
     measure(n.children);
   });
   measure(tree.nodes);
-  const unit = Math.max(72, widest);
   const heads = (tree.levels ?? []).filter(Boolean);
   const margin = heads.length ? 18 + Math.max(...heads.map((h) => h.length)) * 9 : 10;
   const yOf = (level: number) => level * LEVEL_HEIGHT - 20;
