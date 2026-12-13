@@ -23,8 +23,51 @@ export const MAX_TERM = 16;
 export const MAX_TITLE = 120;
 export const MAX_LABEL = 40;
 
+export const MAX_TREE_DEPTH = 4;
+export const MAX_TREE_NODES = 80;
+export const MAX_TREE_LEAVES = 24;
+export const MAX_TREE_LABEL = 14;
+
+/** Small drawings for combinatorics: used inline in text and as nodes in tree diagrams. */
+export const TREE_ICONS = ["hat", "shirt", "pants", "scarf"] as const;
+export type TreeIcon = (typeof TREE_ICONS)[number];
+export const TREE_COLORS = {
+  green: "#2e9e5b", red: "#d9453d", blue: "#2f6fd6", yellow: "#f2c230", black: "#2b2b2f", white: "#ffffff",
+  orange: "#ee8a2c", purple: "#8755c9", pink: "#ec7fb0", brown: "#8a5a3c", gray: "#9aa4b1",
+} as const;
+export type TreeColor = keyof typeof TREE_COLORS;
+const ICON_NAME: Record<TreeIcon, string> = { hat: "mössa", shirt: "tröja", pants: "byxor", scarf: "halsduk" };
+const COLOR_NAME: Record<TreeColor, string> = {
+  green: "grön", red: "röd", blue: "blå", yellow: "gul", black: "svart", white: "vit", orange: "orange", purple: "lila", pink: "rosa", brown: "brun", gray: "grå",
+};
+/** Each icon is drawn in a 40 × 40 box. */
+export const TREE_ICON_PATHS: Record<TreeIcon, string[]> = {
+  hat: ["M6 28Q6 10 20 10Q34 10 34 28Z", "M4 27h32v8H4Z", "M16 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z"],
+  shirt: ["M13 6L4 12L8 20L12 17L12 36L28 36L28 17L32 20L36 12L27 6Q20 12 13 6Z"],
+  pants: ["M10 5L30 5L33 37L23 37L20 16L17 37L7 37Z"],
+  scarf: ["M13 16L21 17L18 31L11 29Z", "M23 15L32 18L30 38L22 36Z", "M6 9Q20 1 34 9L33 18Q20 11 7 18Z"],
+};
+export const iconFill = (color?: TreeColor) => (color ? TREE_COLORS[color] : "#cfdcea");
+export const iconName = (icon: TreeIcon, color?: TreeColor) => (color ? `${COLOR_NAME[color]} ${ICON_NAME[icon]}` : ICON_NAME[icon]);
+
+export interface TreeNode {
+  label: string;
+  icon?: TreeIcon;
+  color?: TreeColor;
+  /** A branch that is not allowed: drawn crossed out, and it has no children. */
+  blocked?: boolean;
+  children: TreeNode[];
+}
+export interface StudioTree {
+  /** "solution": one level per press on Lösning (S). "question": the whole tree is shown from the start. */
+  show: "question" | "solution";
+  levels?: string[];
+  nodes: TreeNode[];
+}
+
 export type Segment =
   | { type: "text"; text: string }
+  | { type: "icon"; icon: TreeIcon; color?: TreeColor }
   | { type: "fraction"; num: string; den: string }
   | { type: "mixed"; whole: string; num: string; den: string }
   | { type: "power"; base: string; exp: string };
@@ -34,6 +77,7 @@ export interface StudioSlide {
   label: string;
   question: Rich;
   hint?: Rich;
+  tree?: StudioTree;
   steps: Rich[];
   answer: Rich;
 }
@@ -57,6 +101,60 @@ export const presentationKey = (p: { grade: number; chapter: number; section: nu
 
 export const describePresentation = (p: { grade: number; chapter: number; section: number; lesson: number }) =>
   `Åk ${p.grade} · ${p.chapter}.${p.section} · Lektion ${p.lesson}`;
+
+// ---------- Tree diagrams ----------
+
+export const treeDepth = (nodes: TreeNode[]): number => (nodes.length ? 1 + Math.max(...nodes.map((n) => treeDepth(n.children))) : 0);
+/** Slots along the bottom of the drawing, struck branches included. */
+export const treeLeaves = (nodes: TreeNode[]): number => nodes.reduce((sum, n) => sum + (n.children.length ? treeLeaves(n.children) : 1), 0);
+/** Allowed outcomes: branch ends that are not struck. */
+export const countOutcomes = (nodes: TreeNode[]): number =>
+  nodes.reduce((sum, n) => sum + (n.blocked ? 0 : n.children.length ? countOutcomes(n.children) : 1), 0);
+
+export interface LaidNode { x: number; y: number; level: number; label: string; icon?: TreeIcon; color?: TreeColor; blocked: boolean }
+export interface LaidEdge { x1: number; y1: number; x2: number; y2: number; level: number; blocked: boolean }
+export interface TreeLayout { width: number; height: number; depth: number; root: { x: number; y: number }; nodes: LaidNode[]; edges: LaidEdge[]; levels: { y: number; label: string; level: number }[] }
+
+const LEVEL_HEIGHT = 100;
+/** Top-down layout: leaves side by side, each parent centred over its branches. */
+export const layoutTree = (tree: StudioTree): TreeLayout => {
+  const nodes: LaidNode[] = [];
+  const edges: LaidEdge[] = [];
+  let widest = 0;
+  const measure = (list: TreeNode[]) => list.forEach((n) => {
+    widest = Math.max(widest, n.icon ? n.label.length * 8 + 14 : n.label.length * 12 + 18);
+    measure(n.children);
+  });
+  measure(tree.nodes);
+  const unit = Math.max(72, widest);
+  const heads = (tree.levels ?? []).filter(Boolean);
+  const margin = heads.length ? 18 + Math.max(...heads.map((h) => h.length)) * 9 : 10;
+  const yOf = (level: number) => level * LEVEL_HEIGHT - 20;
+  let leaf = 0;
+  const place = (n: TreeNode, level: number): LaidNode => {
+    const kids = n.children.map((child) => place(child, level + 1));
+    const x = kids.length ? (kids[0].x + kids[kids.length - 1].x) / 2 : margin + (leaf++ + 0.5) * unit;
+    const node: LaidNode = { x, y: yOf(level), level, label: n.label, icon: n.icon, color: n.color, blocked: Boolean(n.blocked) };
+    nodes.push(node);
+    kids.forEach((k) => edges.push({ x1: x, y1: node.y + (node.icon ? 44 : 16), x2: k.x, y2: k.y - (k.icon ? 26 : 22), level: k.level, blocked: k.blocked }));
+    return node;
+  };
+  const top = tree.nodes.map((n) => place(n, 1));
+  const root = { x: top.length ? (top[0].x + top[top.length - 1].x) / 2 : margin, y: 12 };
+  top.forEach((k) => edges.push({ x1: root.x, y1: root.y, x2: k.x, y2: k.y - (k.icon ? 26 : 22), level: 1, blocked: k.blocked }));
+  const depth = treeDepth(tree.nodes);
+  return {
+    width: margin + leaf * unit + 8, height: yOf(depth) + 48, depth, root, nodes, edges,
+    levels: (tree.levels ?? []).slice(0, depth).map((label, i) => ({ y: yOf(i + 1), label, level: i + 1 })).filter((l) => l.label),
+  };
+};
+
+/** How many presses on Lösning (S) the tree takes before the written steps start. */
+export const treeRevealSteps = (slide: StudioSlide) => (slide.tree && slide.tree.show === "solution" ? treeDepth(slide.tree.nodes) : 0);
+export const revealOf = (slide: StudioSlide, steps: number) => {
+  const own = treeRevealSteps(slide);
+  return { treeLevels: slide.tree ? (own ? Math.min(steps, own) : treeDepth(slide.tree.nodes)) : 0, textSteps: Math.max(0, steps - own) };
+};
 
 // ---------- Validation ----------
 
@@ -83,6 +181,55 @@ const term = (v: unknown, where: string, c: Collector): string | null => {
   if (typeof v === "number" && Number.isFinite(v)) return String(v).replace(".", ",");
   const s = cleanText(v, MAX_TERM, where, c);
   return s == null ? null : s.trim();
+};
+
+const parseLook = (raw: Record<string, unknown>, at: string, c: Collector): { icon?: TreeIcon; color?: TreeColor } | null => {
+  const look: { icon?: TreeIcon; color?: TreeColor } = {};
+  if (raw.icon != null) {
+    if (!(TREE_ICONS as readonly unknown[]).includes(raw.icon)) return c.add(at, `okänd icon (tillåtna: ${TREE_ICONS.join(", ")})`), null;
+    look.icon = raw.icon as TreeIcon;
+  }
+  if (raw.color != null) {
+    if (typeof raw.color !== "string" || !Object.prototype.hasOwnProperty.call(TREE_COLORS, raw.color)) {
+      return c.add(at, `okänd color (tillåtna: ${Object.keys(TREE_COLORS).join(", ")})`), null;
+    }
+    look.color = raw.color as TreeColor;
+  }
+  return look;
+};
+
+const parseTree = (v: unknown, where: string, c: Collector): StudioTree | null => {
+  if (!isObject(v)) return c.add(where, "ska vara ett objekt"), null;
+  const before = c.errors.length;
+  let count = 0;
+  const walk = (list: unknown, depth: number, at: string): TreeNode[] => {
+    if (!Array.isArray(list)) return c.add(at, "ska vara en lista med grenar"), [];
+    if (depth > MAX_TREE_DEPTH) return c.add(at, `har för många nivåer (max ${MAX_TREE_DEPTH})`), [];
+    return list.map((raw, i) => {
+      const here = `${at}, gren ${i + 1}`;
+      count++;
+      if (!isObject(raw)) return c.add(here, "ska vara ett objekt"), { label: "", children: [] };
+      const label = cleanText(raw.label, MAX_TREE_LABEL, `${here} (label)`, c) ?? "";
+      const look = parseLook(raw, here, c) ?? {};
+      if (raw.blocked != null && typeof raw.blocked !== "boolean") c.add(here, "blocked ska vara true eller false");
+      const blocked = raw.blocked === true;
+      if (blocked && Array.isArray(raw.children) && raw.children.length) c.add(here, "en struken gren (blocked) får inte ha egna grenar");
+      const children = blocked || raw.children == null ? [] : walk(raw.children, depth + 1, here);
+      return { label: label.trim(), ...look, ...(blocked ? { blocked } : {}), children };
+    });
+  };
+  const nodes = walk(v.nodes, 1, where);
+  if (Array.isArray(v.nodes) && nodes.length === 0) c.add(where, "ska ha minst en gren");
+  if (count > MAX_TREE_NODES) c.add(where, `har för många grenar (max ${MAX_TREE_NODES})`);
+  if (treeLeaves(nodes) > MAX_TREE_LEAVES) c.add(where, `är för brett (max ${MAX_TREE_LEAVES} grenar längst ned)`);
+  if (v.show != null && v.show !== "question" && v.show !== "solution") c.add(where, 'show ska vara "question" eller "solution"');
+  let levels: string[] | undefined;
+  if (v.levels != null) {
+    if (!Array.isArray(v.levels) || v.levels.length > MAX_TREE_DEPTH) c.add(`${where} (levels)`, `ska vara en lista med högst ${MAX_TREE_DEPTH} rubriker`);
+    else levels = v.levels.map((l, i) => (cleanText(l, MAX_TREE_LABEL, `${where} (levels ${i + 1})`, c) ?? "").trim());
+  }
+  if (c.errors.length > before || (before >= 25 && count === 0)) return null;
+  return { show: v.show === "question" ? "question" : "solution", ...(levels ? { levels } : {}), nodes };
 };
 
 const parseRich = (v: unknown, where: string, c: Collector): Rich | null => {
@@ -115,8 +262,12 @@ const parseRich = (v: unknown, where: string, c: Collector): Rich | null => {
       const base = term(raw.base, `${at} (bas)`, c);
       const exp = term(raw.exp, `${at} (exponent)`, c);
       if (base != null && exp != null) out.push({ type: "power", base, exp });
+    } else if (raw.type === "icon") {
+      const look = parseLook(raw, at, c);
+      if (look && look.icon) out.push(look.color ? { type: "icon", icon: look.icon, color: look.color } : { type: "icon", icon: look.icon });
+      else if (look) c.add(at, "saknar icon");
     } else {
-      c.add(at, `okänd typ "${String(raw.type).slice(0, 20)}" (tillåtna: text, fraction, mixed, power)`);
+      c.add(at, `okänd typ "${String(raw.type).slice(0, 20)}" (tillåtna: text, fraction, mixed, power, icon)`);
     }
   });
   return out.length === list.length ? out : null;
@@ -133,6 +284,7 @@ const parseSlides = (v: unknown, where: string, c: Collector): StudioSlide[] | n
     const question = parseRich(raw.question, `${at} (fråga)`, c);
     const answer = parseRich(raw.answer, `${at} (facit)`, c);
     const hint = raw.hint == null || raw.hint === "" ? undefined : parseRich(raw.hint, `${at} (ledtråd)`, c);
+    const tree = raw.tree == null ? undefined : parseTree(raw.tree, `${at} (träddiagram)`, c);
     const rawSteps = raw.steps ?? [];
     let steps: Rich[] | null = null;
     if (!Array.isArray(rawSteps)) c.add(`${at} (lösningssteg)`, "ska vara en lista");
@@ -141,8 +293,8 @@ const parseSlides = (v: unknown, where: string, c: Collector): StudioSlide[] | n
       const parsed = rawSteps.map((s, j) => parseRich(s, `${at}, steg ${j + 1}`, c));
       if (parsed.every((s) => s != null)) steps = parsed as Rich[];
     }
-    if (label != null && question && answer && steps && hint !== null) {
-      slides.push(hint ? { label: label.trim(), question, hint, steps, answer } : { label: label.trim(), question, steps, answer });
+    if (label != null && question && answer && steps && hint !== null && tree !== null) {
+      slides.push({ label: label.trim(), question, ...(hint ? { hint } : {}), ...(tree ? { tree } : {}), steps, answer });
     }
   });
   return slides.length === v.length ? slides : null;
@@ -246,7 +398,7 @@ export const viewerReduce = (state: ViewerState, action: ViewerAction, slides: S
     case "hint":
       return slide.hint ? { ...state, hint: !state.hint } : state;
     case "solution":
-      return state.steps < slide.steps.length ? { ...state, steps: state.steps + 1 } : { ...state, answer: true };
+      return state.steps < treeRevealSteps(slide) + slide.steps.length ? { ...state, steps: state.steps + 1 } : { ...state, answer: true };
     case "answer":
       return { ...state, answer: !state.answer };
     case "blank":
@@ -300,23 +452,49 @@ const esc = (s: string) =>
 const fracHtml = (num: string, den: string) =>
   `<span class="frac" role="img" aria-label="${esc(num)} genom ${esc(den)}"><span>${esc(num)}</span><span>${esc(den)}</span></span>`;
 
+const iconPaths = (icon: TreeIcon, color?: TreeColor) =>
+  TREE_ICON_PATHS[icon].map((d) => `<path d="${d}" fill="${iconFill(color)}" stroke="#0f2c59" stroke-width="1.6" stroke-linejoin="round"/>`).join("");
+
+/** The tree as an SVG string for the offline export; every element carries its level in data-l. */
+export const treeToSvg = (tree: StudioTree): string => {
+  const L = layoutTree(tree);
+  const n = (v: number) => String(Math.round(v * 10) / 10);
+  const parts = [`<circle cx="${n(L.root.x)}" cy="${L.root.y}" r="5" fill="#0f2c59" data-l="1"/>`];
+  L.levels.forEach((h) => parts.push(`<text x="0" y="${h.y + 5}" font-size="15" font-weight="700" fill="#5b6b80" data-l="${h.level}">${esc(h.label)}</text>`));
+  L.edges.forEach((e) => parts.push(
+    `<line x1="${n(e.x1)}" y1="${e.y1}" x2="${n(e.x2)}" y2="${e.y2}" stroke="${e.blocked ? "#d9453d" : "#7b8aa0"}" stroke-width="2"${e.blocked ? ' stroke-dasharray="5 4"' : ""} data-l="${e.level}"/>`,
+  ));
+  L.nodes.forEach((nd) => {
+    const body = nd.icon
+      ? `<g transform="translate(${n(nd.x - 20)} ${nd.y - 20})">${iconPaths(nd.icon, nd.color)}</g><text x="${n(nd.x)}" y="${nd.y + 37}" font-size="14" text-anchor="middle" fill="#1d1d1f">${esc(nd.label)}</text>`
+      : `<text x="${n(nd.x)}" y="${nd.y + 7}" font-size="21" font-weight="700" text-anchor="middle" fill="#0f2c59">${esc(nd.label)}</text>`;
+    const cross = nd.blocked
+      ? `<path d="M${n(nd.x - 17)} ${nd.y - 17}L${n(nd.x + 17)} ${nd.y + 17}M${n(nd.x + 17)} ${nd.y - 17}L${n(nd.x - 17)} ${nd.y + 17}" stroke="#d9453d" stroke-width="3.5" stroke-linecap="round"/>`
+      : "";
+    parts.push(`<g data-l="${nd.level}"><g${nd.blocked ? ' opacity=".55"' : ""}>${body}</g>${cross}</g>`);
+  });
+  return `<svg class="tree" viewBox="0 0 ${n(L.width)} ${L.height}" style="aspect-ratio:${n(L.width)}/${L.height};width:min(100%,${n((42 * L.width) / L.height)}vh)" role="img" aria-label="Träddiagram">${parts.join("")}</svg>`;
+};
+
 export const richToHtml = (rich: Rich): string =>
   rich
     .map((s) => {
       if (s.type === "text") return esc(s.text);
+      if (s.type === "icon") return `<svg class="ico" viewBox="0 0 40 40" role="img" aria-label="${esc(iconName(s.icon, s.color))}">${iconPaths(s.icon, s.color)}</svg>`;
       if (s.type === "fraction") return fracHtml(s.num, s.den);
       if (s.type === "mixed") return `<span class="mixed">${esc(s.whole)}${fracHtml(s.num, s.den)}</span>`;
       return `<span class="power">${esc(s.base)}<sup>${esc(s.exp)}</sup></span>`;
     })
     .join("");
 
-const EXPORT_CSS = `:root{--top:30vh;--math:clamp(24px,4.1vw,80px);--navy:#0f2c59}*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:.45em .7em;background:#e6edf4;color:var(--navy);font-weight:600;font-size:clamp(11px,1vw,16px);touch-action:manipulation}button:focus-visible{outline:3px solid #0066cc}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}.viewer{height:100vh;height:100dvh;overflow:hidden;position:relative;padding:var(--top) 4vw 0}.head{height:10vh;display:flex;flex-direction:column;justify-content:center;gap:4px;color:var(--navy)}.eyebrow{font-size:clamp(12px,1.3vw,20px);letter-spacing:.12em;font-weight:700;text-transform:uppercase}.head h1{font-size:clamp(22px,3vw,48px);margin:0;line-height:1.1}.stage{position:relative;height:calc(100vh - var(--top) - 18vh);height:calc(100dvh - var(--top) - 18vh)}.card{position:absolute;inset:0;background:#fff;border:1px solid #d2d2d7;border-radius:22px;box-shadow:0 10px 35px #0f2c5909;overflow:auto;padding:clamp(16px,2.4vw,36px);padding-right:46%}.card.fade{animation:appear .9s ease both}@keyframes appear{from{opacity:0}to{opacity:1}}.number{color:#0066cc;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(12px,1.2vw,18px);font-weight:700;margin-bottom:2vh}.question{font-size:var(--math);font-weight:500;line-height:1.35;overflow-wrap:break-word}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.86em;margin:0 .12em;min-width:.75em}.frac>span:first-child{border-bottom:.055em solid currentColor;padding:0 .13em .07em}.frac>span:last-child{padding:.07em .13em 0}.mixed,.power{white-space:nowrap}.power sup{font-size:.6em}.reveal{margin-top:2vh;font-size:clamp(16px,2vw,28px);line-height:1.45;color:#34465e}.reveal p{margin:.5em 0}.hint{background:#f0f3f6;border-radius:10px;padding:.6em}.answer{color:#175b49;font-weight:700}.controls{height:8vh;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.spacer{flex:1}.settings{position:fixed;z-index:5;right:4vw;bottom:9vh;width:min(330px,90vw);padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 10px 40px #0002}.settings label{display:block;margin:12px 0}.settings input{width:100%}.blank{background:#fff}.blank .card>*,.blank .head{visibility:hidden}.blank .card{border-color:transparent;box-shadow:none}@media(max-width:700px){.card{padding-right:25%}.controls{gap:3px}.head h1{font-size:22px}}@media(prefers-reduced-motion:reduce){.card.fade{animation:none}}`;
+const EXPORT_CSS = `:root{--top:30vh;--math:clamp(24px,4.1vw,80px);--navy:#0f2c59}*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:.45em .7em;background:#e6edf4;color:var(--navy);font-weight:600;font-size:clamp(11px,1vw,16px);touch-action:manipulation}button:focus-visible{outline:3px solid #0066cc}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}.viewer{height:100vh;height:100dvh;overflow:hidden;position:relative;padding:var(--top) 4vw 0}.head{height:10vh;display:flex;flex-direction:column;justify-content:center;gap:4px;color:var(--navy)}.eyebrow{font-size:clamp(12px,1.3vw,20px);letter-spacing:.12em;font-weight:700;text-transform:uppercase}.head h1{font-size:clamp(22px,3vw,48px);margin:0;line-height:1.1}.stage{position:relative;height:calc(100vh - var(--top) - 18vh);height:calc(100dvh - var(--top) - 18vh)}.card{position:absolute;inset:0;background:#fff;border:1px solid #d2d2d7;border-radius:22px;box-shadow:0 10px 35px #0f2c5909;overflow:auto;padding:clamp(16px,2.4vw,36px);padding-right:46%}.card.fade{animation:appear .9s ease both}@keyframes appear{from{opacity:0}to{opacity:1}}.number{color:#0066cc;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(12px,1.2vw,18px);font-weight:700;margin-bottom:2vh}.question{font-size:var(--math);font-weight:500;line-height:1.35;overflow-wrap:break-word}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.86em;margin:0 .12em;min-width:.75em}.frac>span:first-child{border-bottom:.055em solid currentColor;padding:0 .13em .07em}.frac>span:last-child{padding:.07em .13em 0}.mixed,.power{white-space:nowrap}.ico{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 .04em}.tree{display:block;margin-top:1.5vh;font-family:inherit}.hastree .question{font-size:calc(var(--math)*.52)}.hastree .reveal{font-size:clamp(15px,1.7vw,24px);margin-top:1.2vh}.hastree .reveal p{margin:.3em 0}@media(min-width:701px){.card.hastree{padding-right:clamp(16px,2.4vw,36px);display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto auto 1fr;column-gap:2vw}.hastree>*{grid-column:1;min-width:0}.hastree>#tree{grid-column:2;grid-row:1/span 3}.hastree .tree{margin:0 auto}}.power sup{font-size:.6em}.reveal{margin-top:2vh;font-size:clamp(16px,2vw,28px);line-height:1.45;color:#34465e}.reveal p{margin:.5em 0}.hint{background:#f0f3f6;border-radius:10px;padding:.6em}.answer{color:#175b49;font-weight:700}.controls{height:8vh;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.spacer{flex:1}.settings{position:fixed;z-index:5;right:4vw;bottom:9vh;width:min(330px,90vw);padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 10px 40px #0002}.settings label{display:block;margin:12px 0}.settings input{width:100%}.blank{background:#fff}.blank .card>*,.blank .head{visibility:hidden}.blank .card{border-color:transparent;box-shadow:none}@media(max-width:700px){.card{padding-right:25%}.controls{gap:3px}.head h1{font-size:22px}}@media(prefers-reduced-motion:reduce){.card.fade{animation:none}}`;
 
 const EXPORT_JS = `var $=function(id){return document.getElementById(id)},i=0,step=0,n=D.length;
-function render(a){var d=D[i];$('number').textContent=(i+1)+' av '+n+' · '+d.l;$('question').innerHTML=d.q;$('hint').innerHTML=d.h||'';$('hint').hidden=true;$('h').disabled=!d.h;$('steps').textContent='';$('answer').innerHTML='Svar: '+d.a;$('answer').hidden=true;step=0;$('prev').disabled=i===0;$('next').disabled=i===n-1;$('viewer').classList.remove('blank');if(a){$('card').classList.remove('fade');void $('card').offsetWidth;$('card').classList.add('fade')}$('card').scrollTop=0}
+function render(a){var d=D[i];$('number').textContent=(i+1)+' av '+n+' · '+d.l;$('question').innerHTML=d.q;$('tree').innerHTML=d.t||'';$('card').classList.toggle('hastree',!!d.t);showTree(d.tn?0:99);$('hint').innerHTML=d.h||'';$('hint').hidden=true;$('h').disabled=!d.h;$('steps').textContent='';$('answer').innerHTML='Svar: '+d.a;$('answer').hidden=true;step=0;$('prev').disabled=i===0;$('next').disabled=i===n-1;$('viewer').classList.remove('blank');if(a){$('card').classList.remove('fade');void $('card').offsetWidth;$('card').classList.add('fade')}$('card').scrollTop=0}
 function move(k){if(i+k>=0&&i+k<n){i+=k;render(true)}}
 function hint(){if(D[i].h)$('hint').hidden=!$('hint').hidden}
-function sol(){var d=D[i];if(step<d.s.length){var p=document.createElement('p');p.innerHTML=d.s[step++];$('steps').appendChild(p)}else $('answer').hidden=false}
+function showTree(k){$('tree').hidden=k<1;var e=$('tree').querySelectorAll('[data-l]');for(var j=0;j<e.length;j++)e[j].style.display=+e[j].getAttribute('data-l')>k?'none':''}
+function sol(){var d=D[i];if(step<d.tn){showTree(++step)}else if(step-d.tn<d.s.length){var p=document.createElement('p');p.innerHTML=d.s[step-d.tn];step++;$('steps').appendChild(p)}else $('answer').hidden=false}
 function ans(){$('answer').hidden=!$('answer').hidden}
 function blank(){$('viewer').classList.toggle('blank')}
 function full(){try{var e=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){alert('Helskärm kunde inte öppnas. Använd webbläsarens helskärmskommando.')}}
@@ -337,6 +515,8 @@ export const buildStandaloneHtml = (p: StudioPresentation): string => {
     h: s.hint ? richToHtml(s.hint) : "",
     s: s.steps.map(richToHtml),
     a: richToHtml(s.answer),
+    t: s.tree ? treeToSvg(s.tree) : "",
+    tn: treeRevealSteps(s),
   }));
   // "<" never appears raw inside the script block, so the data cannot close it.
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
@@ -344,7 +524,7 @@ export const buildStandaloneHtml = (p: StudioPresentation): string => {
     `<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${esc(p.title)} – Lektion ${p.lesson}</title><style>${EXPORT_CSS}</style></head><body>` +
     `<main id="viewer" class="viewer"><header class="head"><div class="eyebrow">${esc(`Mattebo · ${describePresentation(p)}`)}</div><h1>${esc(p.title)}</h1></header>` +
-    `<section class="stage"><article class="card" id="card"><div class="number" id="number"></div><div class="question" id="question"></div>` +
+    `<section class="stage"><article class="card" id="card"><div class="number" id="number"></div><div class="question" id="question"></div><div id="tree"></div>` +
     `<div class="reveal"><p class="hint" id="hint" hidden></p><div id="steps"></div><p class="answer" id="answer" hidden></p></div></article></section>` +
     `<nav class="controls"><button id="prev" aria-label="Föregående bild">←</button><button id="next">Nästa →</button><button id="h">Ledtråd (L)</button>` +
     `<button id="s">Lösning (S)</button><button id="f">Facit (F)</button><button id="b">Tom tavla (B)</button><span class="spacer"></span>` +

@@ -2,8 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   DEFAULT_SETTINGS, buildStandaloneHtml, buildStudioExport, initialViewerState, keyAction, parseDeck, parseSettings, parseStudioImport,
-  presentationKey, splitConflicts, viewerReduce, type StudioPresentation, type ViewerAction,
+  presentationKey, splitConflicts, viewerReduce, countOutcomes, layoutTree, revealOf, treeLeaves, type StudioPresentation, type StudioSlide, type ViewerAction,
 } from "../src/lib/studio";
+import { l1 as withTrees } from "./fixtures/studio-tree-decks";
 
 const fixture = readFileSync(new URL("./fixtures/studio-gamma-2-2.json", import.meta.url), "utf8");
 const load = (): StudioPresentation[] => {
@@ -131,5 +132,80 @@ describe("standalone HTML export", () => {
     expect(html).not.toMatch(/<link|<script src|@import/);
     expect(html.match(/<\/script>/g)?.length).toBe(1);
     expect(html).toContain("a &lt; b &amp; &lt;/script&gt; c".replace(/</g, "\\u003c"));
+  });
+});
+
+describe("träddiagram", () => {
+  const importSlides = (slides: unknown[]) => withChange((d) => (d.presentations[0].slides = slides));
+  const base = () => JSON.parse(fixture).presentations[0].slides;
+  const slides = (): StudioSlide[] => {
+    const r = importSlides(withTrees(base()));
+    if (!r.ok) throw new Error(r.errors.join("; "));
+    return r.presentations[0].slides;
+  };
+  const clothes = () => slides()[5];
+
+  test("klädexemplet: grön mössa stryker allt annat grönt, 8 av 12 klädval återstår", () => {
+    const tree = clothes().tree!;
+    expect(treeLeaves(tree.nodes)).toBe(11);
+    expect(countOutcomes(tree.nodes)).toBe(8);
+    expect(countOutcomes(tree.nodes[0].children)).toBe(2);
+    expect(countOutcomes(tree.nodes[1].children)).toBe(6);
+    expect(clothes().question[1]).toEqual({ type: "icon", icon: "hat", color: "green" });
+  });
+
+  test("Lösning visar trädet en nivå i taget, sedan stegen och sist facit", () => {
+    const deck = slides();
+    const at = (presses: number) => {
+      let s = { ...initialViewerState, index: 5 };
+      for (let i = 0; i < presses; i++) s = viewerReduce(s, "solution", deck);
+      return { ...revealOf(deck[5], s.steps), answer: s.answer };
+    };
+    expect(at(0)).toEqual({ treeLevels: 0, textSteps: 0, answer: false });
+    expect(at(2)).toEqual({ treeLevels: 2, textSteps: 0, answer: false });
+    expect(at(4)).toEqual({ treeLevels: 3, textSteps: 1, answer: false });
+    expect(at(6)).toEqual({ treeLevels: 3, textSteps: 3, answer: false });
+    expect(at(7)).toEqual({ treeLevels: 3, textSteps: 3, answer: true });
+  });
+
+  test("show: question visar hela trädet direkt utan extra tryck", () => {
+    const raw = withTrees(base());
+    raw[0].tree.show = "question";
+    const r = importSlides(raw);
+    expect(r.ok && revealOf(r.presentations[0].slides[0], 0)).toEqual({ treeLevels: 2, textSteps: 0 });
+  });
+
+  test("varje förälder står mitt över sina grenar och inget hamnar utanför bilden", () => {
+    const L = layoutTree(clothes().tree!);
+    const leaves = L.nodes.filter((n) => n.level === 3).map((n) => n.x);
+    expect(new Set(leaves).size).toBe(leaves.length);
+    L.nodes.forEach((n) => expect(n.x > 0 && n.x < L.width && n.y < L.height).toBe(true));
+    expect(L.nodes.filter((n) => n.blocked).length).toBe(3);
+  });
+
+  test("ogiltiga träd avvisas: okänd ikon eller färg, grenar under struken gren, för djupt, HTML", () => {
+    const bad = (change: (tree: any) => void) => {
+      const raw = withTrees(base());
+      change(raw[5].tree);
+      return importSlides(raw).ok;
+    };
+    expect(bad(() => {})).toBe(true);
+    expect(bad((t) => (t.nodes[0].icon = "shoe"))).toBe(false);
+    expect(bad((t) => (t.nodes[0].color = "#ff0000"))).toBe(false);
+    expect(bad((t) => (t.nodes[0].children[0].children = [{ label: "x" }]))).toBe(false);
+    expect(bad((t) => (t.nodes[0].label = "<b>Grön</b>"))).toBe(false);
+    expect(bad((t) => (t.nodes = []))).toBe(false);
+    expect(bad((t) => (t.show = "always"))).toBe(false);
+    expect(bad((t) => { let n = t.nodes[1]; for (let i = 0; i < 4; i++) { n.children = [{ label: "a", children: [] }]; n = n.children[0]; } })).toBe(false);
+  });
+
+  test("exporten behåller trädet och den fristående filen ritar det utan externa adresser", () => {
+    const p = { ...load()[0], slides: slides() };
+    const again = parseStudioImport(JSON.stringify(buildStudioExport([p])));
+    expect(again.ok && again.presentations[0].slides).toEqual(p.slides);
+    const html = buildStandaloneHtml(p);
+    expect(html).toContain("stroke-dasharray");
+    expect(html).not.toMatch(/https?:\/\//);
+    expect(html.match(/<\/script>/g)?.length).toBe(1);
   });
 });

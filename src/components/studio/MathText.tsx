@@ -1,4 +1,5 @@
 import type { Rich } from "@/lib/studio";
+import { InlineIcon } from "@/components/studio/TreeDiagram";
 
 const Fraction = ({ num, den }: { num: string; den: string }) => (
   <span className="studio-frac" role="img" aria-label={`${num} genom ${den}`}>
@@ -12,6 +13,7 @@ const MathText = ({ rich }: { rich: Rich }) => (
   <>
     {rich.map((s, i) => {
       if (s.type === "text") return <span key={i}>{s.text}</span>;
+      if (s.type === "icon") return <InlineIcon key={i} icon={s.icon} color={s.color} />;
       if (s.type === "fraction") return <Fraction key={i} num={s.num} den={s.den} />;
       if (s.type === "mixed") {
         return (

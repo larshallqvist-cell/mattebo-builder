@@ -6,8 +6,9 @@ import { useCalendarEvents } from "@/hooks/useCalendarEvents";
 import { useToast } from "@/hooks/use-toast";
 import { TeacherPicker } from "@/components/StudentPicker";
 import MathText from "@/components/studio/MathText";
+import TreeDiagram from "@/components/studio/TreeDiagram";
 import {
-  DEFAULT_SETTINGS, SETTINGS_KEY, SIZE, TOP, describePresentation, initialViewerState, keyAction, parseSettings, viewerReduce,
+  DEFAULT_SETTINGS, SETTINGS_KEY, SIZE, TOP, describePresentation, initialViewerState, keyAction, parseSettings, revealOf, viewerReduce,
   type StudioPresentation, type StudioSettings, type ViewerAction,
 } from "@/lib/studio";
 
@@ -80,6 +81,12 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
     if (cardRef.current) cardRef.current.scrollTop = 0;
   }, [state.index]);
 
+  // A newly revealed step is never left below the edge of the card.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (card && (state.steps > 0 || state.answer) && card.scrollHeight > card.clientHeight) card.scrollTop = card.scrollHeight;
+  }, [state.steps, state.answer, state.hint]);
+
   const updateSettings = (next: StudioSettings) => {
     setSettings(next);
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* storage may be disabled */ }
@@ -99,6 +106,7 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
   };
 
   if (!slide) return null;
+  const { treeLevels, textSteps } = revealOf(slide, state.steps);
   const vars = { "--studio-top": `${settings.top}dvh`, "--studio-math": `clamp(24px, ${settings.size}vw, 80px)` } as CSSProperties;
 
   return (
@@ -111,12 +119,13 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
         <h1>{presentation.title}</h1>
       </header>
       <section className="studio-stage">
-        <article ref={cardRef} key={state.index} className="studio-card studio-fade" aria-live="polite">
+        <article ref={cardRef} key={state.index} className={`studio-card studio-fade${slide.tree ? " studio-has-tree" : ""}`} aria-live="polite">
           <div className="studio-number">{state.index + 1} av {slides.length} · {slide.label}</div>
           <div className="studio-question" data-testid="studio-question"><MathText rich={slide.question} /></div>
+          {slide.tree && treeLevels > 0 && <TreeDiagram tree={slide.tree} shown={treeLevels} />}
           <div className="studio-reveal">
             {state.hint && slide.hint && <p className="studio-hint" data-testid="studio-hint"><MathText rich={slide.hint} /></p>}
-            {slide.steps.slice(0, state.steps).map((step, i) => (
+            {slide.steps.slice(0, textSteps).map((step, i) => (
               <p key={i} data-testid="studio-step"><MathText rich={step} /></p>
             ))}
             {state.answer && <p className="studio-answer" data-testid="studio-answer">Svar: <MathText rich={slide.answer} /></p>}
