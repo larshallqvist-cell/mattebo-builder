@@ -77,12 +77,13 @@ async def main():
             await page.get_by_role("button", name="Stäng").click()
             print("5 ok: settings adjust and block shortcuts while open")
 
-            await page.get_by_role("button", name="Slumpa elev").click()
-            await expect(page.get_by_role("dialog")).to_be_visible()
+            await expect(page.get_by_role("region", name="Glasspinneburken", exact=True)).to_be_visible()
+            await page.get_by_role("button", name="Frånvaro och grupp", exact=True).click()
+            await expect(page.get_by_role("dialog", name="Frånvaro och grupp", exact=True)).to_be_visible()
             await page.keyboard.press("ArrowLeft"); await expect(num).to_contain_text("5 av 5")
             await page.get_by_role("dialog").screenshot(path=str(SHOTS / "4_picker.png"))
             await page.keyboard.press("Escape"); await expect(page.get_by_role("dialog")).to_have_count(0)
-            print("6 ok: student picker opens over the deck; shortcuts paused")
+            print("6 ok: centered picker stays above deck; roster pauses shortcuts")
 
             await page.get_by_role("button", name="Helskärm").click()
             await page.wait_for_function("document.fullscreenElement !== null")

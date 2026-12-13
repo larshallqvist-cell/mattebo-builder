@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Dices, Loader2, RotateCcw, Users, X } from "lucide-react";
+import { Check, Dices, Loader2, RotateCcw, Users, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { CalendarEvent } from "@/hooks/useCalendarEvents";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
+import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
 
 export default function StudentPicker({ grade, events }: { grade: number; events: CalendarEvent[] }) {
   const { isAdmin, user } = useAuth();
@@ -22,8 +22,9 @@ export default function StudentPicker({ grade, events }: { grade: number; events
  * dialog, for mounting inside the slideshow tab (another document), where the
  * teacher needs it on top of a running presentation.
  */
-export function TeacherPicker({ grade, events, teacherId, standalone = false, onClosed }: { grade: number; events: CalendarEvent[]; teacherId: string; standalone?: boolean; onClosed?: () => void }) {
-  const [open, setOpen] = useState(false);
+export function TeacherPicker({ grade, events, teacherId, standalone = false, studio = false, keyboardPaused = false, onClosed }: { grade: number; events: CalendarEvent[]; teacherId: string; standalone?: boolean; studio?: boolean; keyboardPaused?: boolean; onClosed?: () => void }) {
+  const [open, setOpen] = useState(studio);
+  const [collapsed, setCollapsed] = useState(false);
   const [students, setStudents] = useState<PickerStudent[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -134,11 +135,52 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, on
       i += 1;
       if (i >= names.length) { finish(); return; }
       setSpinNumber(i);
-      const t = i / (names.length - 1);
-      timer.current = setTimeout(tick, 45 + Math.pow(t, 3) * 520);
+      timer.current = setTimeout(tick, pickerTickDelay(i, studio));
     };
-    timer.current = setTimeout(tick, 45);
+    timer.current = setTimeout(tick, pickerTickDelay(0, studio));
   }
+
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  useEffect(() => {
+    if (!studio || keyboardPaused || listOpen || collapsed) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (e.key.toLowerCase() !== "e" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "") || document.querySelector('[role="dialog"]')) return;
+      e.preventDefault(); drawRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [studio, keyboardPaused, listOpen, collapsed]);
+
+  if (studio) return <section className={`studio-draw${collapsed ? " studio-draw-collapsed" : ""}`} aria-label="Glasspinneburken">
+    <header className="studio-draw-head">
+      <span>Glasspinneburken · {label}</span>
+      <div>
+        <button type="button" className="studio-btn" aria-label="Frånvaro och grupp" aria-expanded={listOpen} disabled={spinning} onClick={() => setListOpen((v) => !v)}><Users size={18} /></button>
+        <button type="button" className="studio-btn" aria-label={collapsed ? "Visa glasspinneburken" : "Fäll ihop glasspinneburken"} disabled={spinning} onClick={() => { setCollapsed((v) => !v); setListOpen(false); }}>{collapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}</button>
+      </div>
+    </header>
+    {!collapsed && <>
+      <div className="studio-draw-name" aria-live={spinning ? "off" : "polite"} aria-atomic="true" data-testid="studio-drawn-name">
+        <motion.span key={spinning ? spinNumber : display?.id ?? "ready"} initial={reduceMotion ? false : spinning ? { y: -8, opacity: .45 } : { scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ duration: spinning ? .04 : .2 }}>
+          {loading ? "Hämtar elever…" : error ? "Kunde inte hämta eleverna" : spinning ? reel[spinNumber]?.name : display?.name ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
+        </motion.span>
+      </div>
+      <footer className="studio-draw-footer">
+        <span role="status">{reshuffled ? "Ny omgång · " : ""}{present.length} närvarande · {remaining.length} kvar i burken</span>
+        {error ? <button type="button" className="studio-btn" onClick={() => setRetry((v) => v + 1)}>Försök igen</button> : <button type="button" className="studio-btn studio-draw-button" onClick={(e) => { draw(); if (e.detail > 0) e.currentTarget.blur(); }} disabled={loading || spinning || !present.length}><Dices size={22} />{spinning ? "Drar en glasspinne…" : "Slumpa elev (E)"}</button>}
+      </footer>
+      {storageError && <p role="alert">Drag och frånvaro kan inte sparas på den här enheten.</p>}
+    </>}
+    {listOpen && <aside className="studio-draw-list" role="dialog" aria-label="Frånvaro och grupp" onKeyDown={(e) => { if (e.key === "Escape") setListOpen(false); }}>
+      <div className="studio-draw-list-head"><strong>Frånvaro och grupp</strong><button type="button" className="studio-btn" aria-label="Stäng frånvarolistan" onClick={() => setListOpen(false)}><X size={18} /></button></div>
+      {grade === 8 && <label>Grupp <select value={group} onChange={(e) => { manualGroup.current = true; setGroup(e.target.value as PickerGroup); setDisplay(null); setReshuffled(false); }}><option value="all">Hela klassen</option><option value="8A">8A</option><option value="8B">8B</option></select></label>}
+      <button type="button" className="studio-btn" onClick={() => { save({ ...dayRef.current, drawn: dayRef.current.drawn.filter((id) => !members.some((s) => s.id === id)) }); setDisplay(null); setReshuffled(false); }}><RotateCcw size={16} /> Lägg tillbaka gruppens glasspinnar</button>
+      <p>Markera frånvarande elever</p>
+      {members.map((s) => <label key={s.id}><input type="checkbox" checked={dayState.absent.includes(s.id)} onChange={(e) => save({ ...dayRef.current, absent: e.target.checked ? [...dayRef.current.absent, s.id] : dayRef.current.absent.filter((id) => id !== s.id) })} />{s.name}{dayState.drawn.includes(s.id) && <Check size={16} aria-label="Redan dragen" />}</label>)}
+    </aside>}
+  </section>;
 
   const Title = standalone ? "h2" : DialogTitle;
   const Description = standalone ? "p" : DialogDescription;

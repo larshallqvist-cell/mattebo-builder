@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay } from "../src/lib/studentPicker";
+import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay } from "../src/lib/studentPicker";
 
 const students = [
   { id: "1", name: "Anna Öberg" }, { id: "2", name: "Zara Andersson" },
@@ -7,6 +7,12 @@ const students = [
   { id: "5", name: "Eva Svensson" },
 ];
 describe("glasspinneburken", () => {
+  test("Studio-snurren är 1,5–2 sekunder kortare och bromsar fortfarande in", () => {
+    const total = (studio: boolean) => Array.from({ length: 35 }, (_, i) => pickerTickDelay(i, studio)).reduce((a, b) => a + b, 0);
+    expect(total(false) - total(true)).toBeGreaterThanOrEqual(1500);
+    expect(total(false) - total(true)).toBeLessThanOrEqual(2000);
+    expect(pickerTickDelay(34, true)).toBeGreaterThan(pickerTickDelay(0, true));
+  });
   test("8A är första halvan på efternamn, 8B resten, med svensk sortering", () => {
     expect(groupStudents(students, 8, "8A").map((s) => s.id)).toEqual(["2", "3", "5"]);
     expect(groupStudents(students, 8, "8B").map((s) => s.id)).toEqual(["4", "1"]);

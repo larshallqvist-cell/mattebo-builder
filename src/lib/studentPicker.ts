@@ -2,6 +2,11 @@ export interface PickerStudent { id: string; name: string }
 export type PickerGroup = "all" | "8A" | "8B";
 export interface PickerDay { day: string; absent: string[]; drawn: string[] }
 
+/** Studio keeps the same easing but finishes 1.8 seconds sooner. */
+export function pickerTickDelay(index: number, studio = false): number {
+  return (45 + Math.pow(index / 34, 3) * 520) * (studio ? 0.7099 : 1);
+}
+
 export function schoolDay(now = new Date()): string {
   return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
 }

@@ -33,6 +33,9 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
     try { return parseSettings(localStorage.getItem(SETTINGS_KEY)); } catch { return DEFAULT_SETTINGS; }
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pickerVisible, setPickerVisible] = useState(() => {
+    try { return localStorage.getItem("matteboStudioPickerVisible") !== "false"; } catch { return true; }
+  });
   const settingsOpenRef = useRef(false);
   settingsOpenRef.current = settingsOpen;
   const cardRef = useRef<HTMLElement>(null);
@@ -100,6 +103,9 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
 
   return (
     <main className={`studio-viewer${state.blank ? " studio-blank" : ""}`} style={vars} data-testid="studio-viewer">
+      {user && pickerVisible && <div className={`studio-top-picker${settings.top <= 20 ? " studio-top-picker-tight" : ""}`}>
+        <TeacherPicker key={`${user.id}-${presentation.grade}`} studio keyboardPaused={settingsOpen} grade={presentation.grade} events={events} teacherId={user.id} />
+      </div>}
       <header className="studio-head">
         <div className="studio-eyebrow">Mattebo · {describePresentation(presentation)}</div>
         <h1>{presentation.title}</h1>
@@ -126,24 +132,23 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
         <button type="button" className="studio-btn" onClick={press("answer")} aria-pressed={state.answer}>Facit (F)</button>
         <button type="button" className="studio-btn" onClick={press("blank")} aria-pressed={state.blank}>Tom tavla (B)</button>
         <span className="studio-spacer" />
-        {user && (
-          <span className="studio-picker">
-            <TeacherPicker key={`${user.id}-${presentation.grade}`} grade={presentation.grade} events={events} teacherId={user.id} />
-          </span>
-        )}
         <button type="button" className="studio-btn" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen}>Inställningar</button>
         <button type="button" className="studio-btn" onClick={toggleFullscreen}>Helskärm</button>
       </nav>
       {settingsOpen && (
         <aside className="studio-settings" aria-label="Whiteboardinställningar">
           <strong>Whiteboardinställningar</strong>
+          <label className="studio-picker-setting"><input type="checkbox" checked={pickerVisible} onChange={(e) => {
+            setPickerVisible(e.target.checked);
+            try { localStorage.setItem("matteboStudioPickerVisible", String(e.target.checked)); } catch { /* optional preference */ }
+          }} /> Visa glasspinneburken</label>
           <label>
             Fri höjd upptill: <output>{settings.top}%</output>
-            <input type="range" min={TOP.min} max={TOP.max} value={settings.top} onChange={(e) => updateSettings({ ...settings, top: Number(e.target.value) })} />
+            <input aria-label="Fri höjd upptill" type="range" min={TOP.min} max={TOP.max} value={settings.top} onChange={(e) => updateSettings({ ...settings, top: Number(e.target.value) })} />
           </label>
           <label>
             Textstorlek: <output>{settings.size.toFixed(1).replace(".", ",")} vw</output>
-            <input type="range" min={SIZE.min} max={SIZE.max} step={SIZE.step} value={settings.size} onChange={(e) => updateSettings({ ...settings, size: Number(e.target.value) })} />
+            <input aria-label="Textstorlek" type="range" min={SIZE.min} max={SIZE.max} step={SIZE.step} value={settings.size} onChange={(e) => updateSettings({ ...settings, size: Number(e.target.value) })} />
           </label>
           <div className="studio-settings-actions">
             <button type="button" className="studio-btn" onClick={() => updateSettings(DEFAULT_SETTINGS)}>Återställ</button>

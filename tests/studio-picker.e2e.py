@@ -1,0 +1,88 @@
+import asyncio,json
+from pathlib import Path
+from playwright.async_api import async_playwright,expect
+from lovable_playwright_defaults import signed_in_context
+D=Path(__file__).parent
+expect.set_options(timeout=15000)
+ROSTER=[{'id':f'fake-{i}','full_name':name} for i,name in enumerate(['Test Anna','Test Bo','Test Cecilia','Test David'])]
+async def main():
+ async with async_playwright() as pw:
+  browser=await pw.chromium.launch(headless=True)
+  ctx=await signed_in_context(browser,viewport={'width':1280,'height':1800})
+  async def profiles(route):
+   if 'class_grade=eq.' in route.request.url: await route.fulfill(json=ROSTER)
+   else: await route.continue_()
+  await ctx.route('**/rest/v1/profiles?*',profiles)
+  await ctx.route('**/rest/v1/rpc/admin_student_directory',lambda r:r.fulfill(json=[{'user_id':s['id']} for s in ROSTER]))
+  page=await ctx.new_page()
+  page.on('pageerror',lambda e:print('PAGEERROR',e))
+  page.on('console',lambda m: m.type=='error' and print('CONSOLE ERROR',m.text))
+  try:
+   await page.goto('http://localhost:8080/studio?grade=6&chapter=2&section=2&lesson=1',wait_until='domcontentloaded')
+   picker=page.get_by_role('region',name='Glasspinneburken',exact=True)
+   name=page.get_by_test_id('studio-drawn-name')
+   await expect(name).to_have_text('Vems tur?')
+   async def bounds():
+    box=await picker.bounding_box()
+    zone=await page.locator('.studio-top-picker').bounding_box()
+    assert abs((box['x']+box['width']/2)-(page.viewport_size['width']/2))<2
+    assert box['y']>=0 and box['y']+box['height']<=zone['height']+.5
+   await bounds()
+   await page.screenshot(path=str(D/'desktop.png'))
+   print('1 ok: centered above board boundary')
+   draw=picker.get_by_role('button',name='Slumpa elev (E)',exact=True)
+   await draw.click()
+   await expect(picker.get_by_role('button',name='Drar en glasspinne…',exact=True)).to_be_disabled()
+   await expect(draw).to_be_enabled()
+   await expect(name).to_contain_text('Test ')
+   first=await name.inner_text()
+   await expect(picker.get_by_role('status')).to_have_text('4 närvarande · 3 kvar i burken')
+   await page.keyboard.press('e')
+   await expect(picker.get_by_role('button',name='Drar en glasspinne…',exact=True)).to_be_disabled()
+   await expect(draw).to_be_enabled()
+   assert await name.inner_text()!=first
+   print('2 ok: click and E draw distinct students')
+   num=page.locator('.studio-number')
+   await expect(num).to_contain_text('1 av')
+   await page.keyboard.press('ArrowRight'); await expect(num).to_contain_text('2 av')
+   await page.keyboard.press('l'); await expect(page.get_by_test_id('studio-hint')).to_be_visible()
+   await expect(picker.get_by_role('status')).to_have_text('4 närvarande · 2 kvar i burken')
+   print('3 ok: slide and hint controls preserve draw state')
+   await picker.get_by_role('button',name='Frånvaro och grupp',exact=True).click()
+   roster=page.get_by_role('dialog',name='Frånvaro och grupp',exact=True)
+   await roster.get_by_role('checkbox',name='Test Anna',exact=False).check()
+   await page.keyboard.press('e')
+   await expect(picker.get_by_role('status')).to_contain_text('3 närvarande')
+   await page.keyboard.press('ArrowRight'); await expect(num).to_contain_text('2 av')
+   await page.keyboard.press('Escape'); await expect(roster).to_have_count(0)
+   await picker.get_by_role('button',name='Fäll ihop glasspinneburken',exact=True).click()
+   await expect(name).to_have_count(0)
+   await picker.get_by_role('button',name='Visa glasspinneburken',exact=True).click()
+   await expect(name).to_contain_text('Test ')
+   print('4 ok: roster, absence and collapse')
+   await page.get_by_role('button',name='Inställningar',exact=True).click()
+   settings=page.get_by_role('complementary',name='Whiteboardinställningar',exact=True)
+   await page.keyboard.press('e'); await expect(draw).to_be_enabled()
+   await settings.get_by_role('checkbox',name='Visa glasspinneburken',exact=True).uncheck()
+   await expect(picker).to_have_count(0)
+   await settings.get_by_role('checkbox',name='Visa glasspinneburken',exact=True).check()
+   await expect(picker).to_be_visible()
+   await settings.get_by_role('button',name='Stäng',exact=True).click()
+   await page.set_viewport_size({'width':1024,'height':768})
+   await expect(name).to_be_visible();await bounds()
+   await page.screenshot(path=str(D/'ipad.png'))
+   await page.get_by_role('button',name='Inställningar',exact=True).click()
+   await settings.get_by_role('slider',name='Fri höjd upptill',exact=True).fill('15')
+   await settings.get_by_role('button',name='Stäng',exact=True).click()
+   await bounds();await expect(draw).to_be_visible()
+   await page.screenshot(path=str(D/'ipad15.png'))
+   await page.get_by_role('button',name='Helskärm',exact=True).click()
+   await page.wait_for_function('document.fullscreenElement !== null')
+   await expect(picker).to_be_visible()
+   await page.get_by_role('button',name='Helskärm',exact=True).click()
+   await page.wait_for_function('document.fullscreenElement === null')
+   print('5 ok: settings, iPad, minimum top zone and fullscreen')
+  except Exception:
+   print(await page.locator('body').aria_snapshot());await page.screenshot(path=str(D/'failure.png'));raise
+  await browser.close()
+asyncio.run(main())
