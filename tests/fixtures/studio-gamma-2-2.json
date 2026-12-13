@@ -1,0 +1,561 @@
+{
+  "format": "mattebo-studio",
+  "version": 1,
+  "presentations": [
+    {
+      "grade": 6,
+      "chapter": 2,
+      "section": 2,
+      "lesson": 1,
+      "title": "Bråkform och blandad form",
+      "slides": [
+        {
+          "label": "Begrepp",
+          "question": [
+            {
+              "type": "text",
+              "text": "Vad betyder "
+            },
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "1",
+              "den": "3"
+            },
+            {
+              "type": "text",
+              "text": "?"
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Tänk två hela och en del av en tredje hel."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "Två hela = sex tredjedelar."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "Lägg till en tredjedel."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "text",
+              "text": "Två hela och en tredjedel ("
+            },
+            {
+              "type": "fraction",
+              "num": "7",
+              "den": "3"
+            },
+            {
+              "type": "text",
+              "text": ")."
+            }
+          ]
+        },
+        {
+          "label": "Typexempel",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "fraction",
+              "num": "7",
+              "den": "3"
+            },
+            {
+              "type": "text",
+              "text": " i blandad form."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Hur många hela treor ryms i 7?"
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "7 = 2 · 3 + 1."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "Två hela och en tredjedel blir kvar."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "1",
+              "den": "3"
+            }
+          ]
+        },
+        {
+          "label": "Typexempel",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "type": "text",
+              "text": " i bråkform."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Hur många fjärdedelar finns i två hela?"
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "2 · 4 = 8."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "8 + 1 = 9 fjärdedelar."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "fraction",
+              "num": "9",
+              "den": "4"
+            }
+          ]
+        },
+        {
+          "label": "Prova själv",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "fraction",
+              "num": "11",
+              "den": "4"
+            },
+            {
+              "type": "text",
+              "text": " i blandad form."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Dela 11 med 4 och tänk på resten."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "11 = 2 · 4 + 3."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "Resten 3 blir täljare."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "3",
+              "den": "4"
+            }
+          ]
+        },
+        {
+          "label": "Liten utmaning",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "mixed",
+              "whole": "3",
+              "num": "2",
+              "den": "5"
+            },
+            {
+              "type": "text",
+              "text": " i bråkform."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Varje heltal motsvarar fem femtedelar."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "3 · 5 = 15."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "15 + 2 = 17."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "fraction",
+              "num": "17",
+              "den": "5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 6,
+      "chapter": 2,
+      "section": 2,
+      "lesson": 3,
+      "title": "Bråkform och blandad form",
+      "slides": [
+        {
+          "label": "Repetition",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "fraction",
+              "num": "13",
+              "den": "5"
+            },
+            {
+              "type": "text",
+              "text": " i blandad form."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Hur många hela femmor ryms i 13?"
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "13 = 2 · 5 + 3."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "3",
+              "den": "5"
+            }
+          ]
+        },
+        {
+          "label": "Fördjupning",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "mixed",
+              "whole": "4",
+              "num": "3",
+              "den": "8"
+            },
+            {
+              "type": "text",
+              "text": " i bråkform."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Multiplicera heltalsdelen med nämnaren."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "4 · 8 = 32."
+              }
+            ],
+            [
+              {
+                "type": "text",
+                "text": "32 + 3 = 35."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "fraction",
+              "num": "35",
+              "den": "8"
+            }
+          ]
+        },
+        {
+          "label": "Förenkla",
+          "question": [
+            {
+              "type": "text",
+              "text": "Skriv "
+            },
+            {
+              "type": "fraction",
+              "num": "18",
+              "den": "8"
+            },
+            {
+              "type": "text",
+              "text": " i enklaste blandad form."
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Dela upp i hela och förkorta sedan bråkdelen."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "18 = 2 · 8 + 2."
+              }
+            ],
+            [
+              {
+                "type": "fraction",
+                "num": "2",
+                "den": "8"
+              },
+              {
+                "type": "text",
+                "text": " = "
+              },
+              {
+                "type": "fraction",
+                "num": "1",
+                "den": "4"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "1",
+              "den": "4"
+            }
+          ]
+        },
+        {
+          "label": "Problemlösning",
+          "question": [
+            {
+              "type": "text",
+              "text": "Du har "
+            },
+            {
+              "type": "fraction",
+              "num": "17",
+              "den": "4"
+            },
+            {
+              "type": "text",
+              "text": " liter saft. Hur många hela liter och hur mycket blir över?"
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Dela 17 med 4."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "text",
+                "text": "17 = 4 · 4 + 1."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "text",
+              "text": "4 hela liter och "
+            },
+            {
+              "type": "fraction",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "type": "text",
+              "text": " liter."
+            }
+          ]
+        },
+        {
+          "label": "Utmaning",
+          "question": [
+            {
+              "type": "text",
+              "text": "Vilket tal är störst: "
+            },
+            {
+              "type": "mixed",
+              "whole": "2",
+              "num": "3",
+              "den": "4"
+            },
+            {
+              "type": "text",
+              "text": " eller "
+            },
+            {
+              "type": "fraction",
+              "num": "14",
+              "den": "5"
+            },
+            {
+              "type": "text",
+              "text": "?"
+            }
+          ],
+          "hint": [
+            {
+              "type": "text",
+              "text": "Jämför bråkdelarna efter att båda talen skrivits i blandad form."
+            }
+          ],
+          "steps": [
+            [
+              {
+                "type": "fraction",
+                "num": "14",
+                "den": "5"
+              },
+              {
+                "type": "text",
+                "text": " = "
+              },
+              {
+                "type": "mixed",
+                "whole": "2",
+                "num": "4",
+                "den": "5"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ],
+            [
+              {
+                "type": "fraction",
+                "num": "3",
+                "den": "4"
+              },
+              {
+                "type": "text",
+                "text": " = "
+              },
+              {
+                "type": "fraction",
+                "num": "15",
+                "den": "20"
+              },
+              {
+                "type": "text",
+                "text": " och "
+              },
+              {
+                "type": "fraction",
+                "num": "4",
+                "den": "5"
+              },
+              {
+                "type": "text",
+                "text": " = "
+              },
+              {
+                "type": "fraction",
+                "num": "16",
+                "den": "20"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          ],
+          "answer": [
+            {
+              "type": "fraction",
+              "num": "14",
+              "den": "5"
+            },
+            {
+              "type": "text",
+              "text": " är störst."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

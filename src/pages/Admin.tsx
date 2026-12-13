@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/table";
 import {
   Check, X, ArrowLeft, Shield, Trash2, Pencil, ClipboardList,
-  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap,
+  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap, Presentation,
 } from "lucide-react";
 import SelfAssessmentGoals from "@/components/SelfAssessmentGoals";
 import { Link, Navigate } from "react-router-dom";
@@ -215,6 +215,20 @@ const Admin = () => {
         </CollapsibleAdminSection>
         <CollapsibleAdminSection title="Fem snabba" icon={<Zap className="w-5 h-5" />}>
           <FemSnabbaTeacher />
+        </CollapsibleAdminSection>
+        <CollapsibleAdminSection title="Mattebo Studio" icon={<Presentation className="w-5 h-5" />}>
+          <div className="space-y-3 p-4">
+            <p className="text-sm text-muted-foreground">
+              Genomgångar för projektorn: Lektion 1 (introduktion) och Lektion 3 (repetition och fördjupning) per delkapitel, med ledtråd, lösningssteg och facit som du tar fram själv.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[6, 7, 8, 9].map((g) => (
+                <Button key={g} asChild variant="outline">
+                  <Link to={`/studio?grade=${g}&chapter=1`}>Åk {g}</Link>
+                </Button>
+              ))}
+            </div>
+          </div>
         </CollapsibleAdminSection>
         </div>
 

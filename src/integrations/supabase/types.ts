@@ -1171,6 +1171,46 @@ export type Database = {
           },
         ]
       }
+      studio_presentations: {
+        Row: {
+          chapter: number
+          created_at: string
+          created_by: string | null
+          deck_data: NonNullable<Json>
+          grade: number
+          id: string
+          lesson_number: number
+          section: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          chapter: number
+          created_at?: string
+          created_by?: string | null
+          deck_data: NonNullable<Json>
+          grade: number
+          id?: string
+          lesson_number: number
+          section: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          chapter?: number
+          created_at?: string
+          created_by?: string | null
+          deck_data?: NonNullable<Json>
+          grade?: number
+          id?: string
+          lesson_number?: number
+          section?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       survey_responses: {
         Row: {
           created_at: string
@@ -1396,6 +1436,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_approved_teacher: {
+        Args: Record<PropertyKey, never>
         Returns: boolean
       }
       koordinat_leaderboard: {

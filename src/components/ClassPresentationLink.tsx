@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { PRESENTATION_CLOSE_MESSAGE, PRESENTATION_EXIT_FULLSCREEN_MESSAGE, PRESENTATION_FULLSCREEN_MESSAGE, withTouchControls } from "@/lib/presentationControls";
 import { useAuth } from "@/contexts/AuthContext";
 import { TeacherPicker } from "@/components/StudentPicker";
+import StudioQuickOpen from "@/components/studio/StudioQuickOpen";
 import type { CalendarEvent } from "@/hooks/useCalendarEvents";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -332,15 +333,18 @@ const ClassPresentationLink = ({ grade, chapter, children, events = [] }: Props)
       >
         {children}
       </button>
-      <button
-        type="button"
-        onClick={startEdit}
-        aria-label={`Genomgångar för Åk ${grade}`}
-        title="Genomgångar"
-        className="ml-0.5 mt-0.5 rounded p-0.5 text-muted-foreground/40 transition-colors hover:text-foreground"
-      >
-        <Pencil className="h-3 w-3" />
-      </button>
+      <span className="ml-0.5 mt-0.5 inline-flex flex-col items-center gap-0.5">
+        <button
+          type="button"
+          onClick={startEdit}
+          aria-label={`Genomgångar för Åk ${grade}`}
+          title="Genomgångar"
+          className="rounded p-0.5 text-muted-foreground/40 transition-colors hover:text-foreground"
+        >
+          <Pencil className="h-3 w-3" />
+        </button>
+        <StudioQuickOpen grade={grade} chapter={chapter} section={activeNumber} sectionName={current != null ? sections[current] : undefined} />
+      </span>
 
       <input
         ref={rowFileRef}

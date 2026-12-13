@@ -1,0 +1,360 @@
+/**
+ * Mattebo Studio: data format, import validation, viewer rules and the
+ * standalone HTML export for teacher walkthroughs ("genomgångar").
+ * Decks hold structured math segments only — never HTML or scripts.
+ */
+
+export const STUDIO_FORMAT = "mattebo-studio";
+export const STUDIO_VERSION = 1;
+export const STUDIO_LESSONS = [1, 3] as const;
+export type StudioLesson = (typeof STUDIO_LESSONS)[number];
+export const LESSON_LABEL: Record<StudioLesson, string> = {
+  1: "Lektion 1 – Introduktion",
+  3: "Lektion 3 – Repetition och fördjupning",
+};
+
+export const MAX_IMPORT_BYTES = 1024 * 1024;
+export const MAX_PRESENTATIONS = 200;
+export const MAX_SLIDES = 40;
+export const MAX_STEPS = 12;
+export const MAX_SEGMENTS = 60;
+export const MAX_TEXT = 600;
+export const MAX_TERM = 16;
+export const MAX_TITLE = 120;
+export const MAX_LABEL = 40;
+
+export type Segment =
+  | { type: "text"; text: string }
+  | { type: "fraction"; num: string; den: string }
+  | { type: "mixed"; whole: string; num: string; den: string }
+  | { type: "power"; base: string; exp: string };
+export type Rich = Segment[];
+
+export interface StudioSlide {
+  label: string;
+  question: Rich;
+  hint?: Rich;
+  steps: Rich[];
+  answer: Rich;
+}
+
+export interface StudioDeck {
+  version: number;
+  slides: StudioSlide[];
+}
+
+export interface StudioPresentation {
+  grade: number;
+  chapter: number;
+  section: number;
+  lesson: StudioLesson;
+  title: string;
+  slides: StudioSlide[];
+}
+
+export const presentationKey = (p: { grade: number; chapter: number; section: number; lesson: number }) =>
+  `${p.grade}-${p.chapter}-${p.section}-${p.lesson}`;
+
+export const describePresentation = (p: { grade: number; chapter: number; section: number; lesson: number }) =>
+  `Åk ${p.grade} · ${p.chapter}.${p.section} · Lektion ${p.lesson}`;
+
+// ---------- Validation ----------
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+/** Anything that looks like markup is refused: decks are data, not HTML. */
+const looksLikeHtml = (s: string) => /<\/?[a-z!][^>]*>|<script|javascript:/i.test(s);
+
+class Collector {
+  errors: string[] = [];
+  add(where: string, message: string) {
+    if (this.errors.length < 25) this.errors.push(`${where}: ${message}`);
+  }
+}
+
+const cleanText = (v: unknown, max: number, where: string, c: Collector, allowEmpty = false): string | null => {
+  if (typeof v !== "string") return c.add(where, "ska vara text"), null;
+  if (v.length > max) return c.add(where, `är för lång (max ${max} tecken)`), null;
+  if (!allowEmpty && !v.trim()) return c.add(where, "får inte vara tom"), null;
+  if (looksLikeHtml(v)) return c.add(where, "får inte innehålla HTML eller skript"), null;
+  return v;
+};
+
+const term = (v: unknown, where: string, c: Collector): string | null => {
+  if (typeof v === "number" && Number.isFinite(v)) return String(v).replace(".", ",");
+  const s = cleanText(v, MAX_TERM, where, c);
+  return s == null ? null : s.trim();
+};
+
+const parseRich = (v: unknown, where: string, c: Collector): Rich | null => {
+  const list = typeof v === "string" ? [{ type: "text", text: v }] : v;
+  if (!Array.isArray(list)) return c.add(where, "ska vara text eller en lista med segment"), null;
+  if (list.length === 0) return c.add(where, "får inte vara tom"), null;
+  if (list.length > MAX_SEGMENTS) return c.add(where, `har för många segment (max ${MAX_SEGMENTS})`), null;
+  const out: Rich = [];
+  list.forEach((raw, i) => {
+    const at = `${where}, segment ${i + 1}`;
+    if (typeof raw === "string") {
+      const text = cleanText(raw, MAX_TEXT, at, c, true);
+      if (text != null) out.push({ type: "text", text });
+      return;
+    }
+    if (!isObject(raw)) return c.add(at, "ska vara ett segment");
+    if (raw.type === "text") {
+      const text = cleanText(raw.text, MAX_TEXT, at, c, true);
+      if (text != null) out.push({ type: "text", text });
+    } else if (raw.type === "fraction") {
+      const num = term(raw.num, `${at} (täljare)`, c);
+      const den = term(raw.den, `${at} (nämnare)`, c);
+      if (num != null && den != null) out.push({ type: "fraction", num, den });
+    } else if (raw.type === "mixed") {
+      const whole = term(raw.whole, `${at} (heltal)`, c);
+      const num = term(raw.num, `${at} (täljare)`, c);
+      const den = term(raw.den, `${at} (nämnare)`, c);
+      if (whole != null && num != null && den != null) out.push({ type: "mixed", whole, num, den });
+    } else if (raw.type === "power") {
+      const base = term(raw.base, `${at} (bas)`, c);
+      const exp = term(raw.exp, `${at} (exponent)`, c);
+      if (base != null && exp != null) out.push({ type: "power", base, exp });
+    } else {
+      c.add(at, `okänd typ "${String(raw.type).slice(0, 20)}" (tillåtna: text, fraction, mixed, power)`);
+    }
+  });
+  return out.length === list.length ? out : null;
+};
+
+const parseSlides = (v: unknown, where: string, c: Collector): StudioSlide[] | null => {
+  if (!Array.isArray(v) || v.length === 0) return c.add(where, "ska ha minst en bild"), null;
+  if (v.length > MAX_SLIDES) return c.add(where, `har för många bilder (max ${MAX_SLIDES})`), null;
+  const slides: StudioSlide[] = [];
+  v.forEach((raw, i) => {
+    const at = `${where}, bild ${i + 1}`;
+    if (!isObject(raw)) return c.add(at, "ska vara ett objekt");
+    const label = cleanText(raw.label, MAX_LABEL, `${at} (etikett)`, c);
+    const question = parseRich(raw.question, `${at} (fråga)`, c);
+    const answer = parseRich(raw.answer, `${at} (facit)`, c);
+    const hint = raw.hint == null || raw.hint === "" ? undefined : parseRich(raw.hint, `${at} (ledtråd)`, c);
+    const rawSteps = raw.steps ?? [];
+    let steps: Rich[] | null = null;
+    if (!Array.isArray(rawSteps)) c.add(`${at} (lösningssteg)`, "ska vara en lista");
+    else if (rawSteps.length > MAX_STEPS) c.add(`${at} (lösningssteg)`, `har för många steg (max ${MAX_STEPS})`);
+    else {
+      const parsed = rawSteps.map((s, j) => parseRich(s, `${at}, steg ${j + 1}`, c));
+      if (parsed.every((s) => s != null)) steps = parsed as Rich[];
+    }
+    if (label != null && question && answer && steps && hint !== null) {
+      slides.push(hint ? { label: label.trim(), question, hint, steps, answer } : { label: label.trim(), question, steps, answer });
+    }
+  });
+  return slides.length === v.length ? slides : null;
+};
+
+const intIn = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+
+/** Reads the deck stored in the database; null when it is not a deck this version can show. */
+export const parseDeck = (data: unknown): StudioDeck | null => {
+  if (!isObject(data) || data.version !== STUDIO_VERSION) return null;
+  const slides = parseSlides(data.slides, "Lektionen", new Collector());
+  return slides ? { version: STUDIO_VERSION, slides } : null;
+};
+
+export type ImportResult = { ok: true; presentations: StudioPresentation[] } | { ok: false; errors: string[] };
+
+/** Validates a whole import file. Nothing is accepted unless every lesson in it is valid. */
+export const parseStudioImport = (text: string): ImportResult => {
+  if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) return { ok: false, errors: ["Filen är för stor (max 1 MB)."] };
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, errors: ["Filen är inte giltig JSON."] };
+  }
+  if (!isObject(data) || data.format !== STUDIO_FORMAT) return { ok: false, errors: [`Filen saknar "format": "${STUDIO_FORMAT}".`] };
+  if (data.version !== STUDIO_VERSION) {
+    return { ok: false, errors: [`Filen har version ${JSON.stringify(data.version) ?? "saknas"}, men Mattebo Studio läser version ${STUDIO_VERSION}.`] };
+  }
+  const list = data.presentations;
+  if (!Array.isArray(list) || list.length === 0) return { ok: false, errors: ["Filen innehåller inga lektioner."] };
+  if (list.length > MAX_PRESENTATIONS) return { ok: false, errors: [`Filen har för många lektioner (max ${MAX_PRESENTATIONS}).`] };
+
+  const c = new Collector();
+  const seen = new Set<string>();
+  const presentations: StudioPresentation[] = [];
+  list.forEach((raw, i) => {
+    const at = `Lektion ${i + 1}`;
+    if (!isObject(raw)) return c.add(at, "ska vara ett objekt");
+    let valid = true;
+    if (!intIn(raw.grade, 6, 9)) (valid = false), c.add(at, "grade ska vara 6–9");
+    if (!intIn(raw.chapter, 1, 20)) (valid = false), c.add(at, "chapter ska vara ett positivt heltal");
+    if (!intIn(raw.section, 1, 12)) (valid = false), c.add(at, "section ska vara 1–12");
+    if (raw.lesson !== 1 && raw.lesson !== 3) (valid = false), c.add(at, "lesson ska vara 1 eller 3");
+    const title = cleanText(raw.title, MAX_TITLE, `${at} (titel)`, c);
+    const slides = parseSlides(raw.slides, at, c);
+    if (!valid || title == null || !slides) return;
+    const p: StudioPresentation = {
+      grade: raw.grade as number,
+      chapter: raw.chapter as number,
+      section: raw.section as number,
+      lesson: raw.lesson as StudioLesson,
+      title: title.trim(),
+      slides,
+    };
+    const key = presentationKey(p);
+    if (seen.has(key)) return c.add(at, `${describePresentation(p)} finns två gånger i filen`);
+    seen.add(key);
+    presentations.push(p);
+  });
+  return c.errors.length ? { ok: false, errors: c.errors } : { ok: true, presentations };
+};
+
+/** The library in the same format the import reads. */
+export const buildStudioExport = (presentations: StudioPresentation[]) => ({
+  format: STUDIO_FORMAT,
+  version: STUDIO_VERSION,
+  presentations: [...presentations]
+    .sort((a, b) => a.grade - b.grade || a.chapter - b.chapter || a.section - b.section || a.lesson - b.lesson)
+    .map(({ grade, chapter, section, lesson, title, slides }) => ({ grade, chapter, section, lesson, title, slides })),
+});
+
+/** Splits an import into new lessons and lessons that would replace stored ones. */
+export const splitConflicts = (incoming: StudioPresentation[], existingKeys: Set<string>) => ({
+  fresh: incoming.filter((p) => !existingKeys.has(presentationKey(p))),
+  conflicts: incoming.filter((p) => existingKeys.has(presentationKey(p))),
+});
+
+// ---------- Viewer rules ----------
+
+export interface ViewerState {
+  index: number;
+  hint: boolean;
+  steps: number;
+  answer: boolean;
+  blank: boolean;
+}
+export type ViewerAction = "next" | "prev" | "hint" | "solution" | "answer" | "blank";
+
+export const initialViewerState: ViewerState = { index: 0, hint: false, steps: 0, answer: false, blank: false };
+
+/** One teacher action on the deck. Movement stops at the first and last slide. */
+export const viewerReduce = (state: ViewerState, action: ViewerAction, slides: StudioSlide[]): ViewerState => {
+  const slide = slides[state.index];
+  if (!slide) return initialViewerState;
+  switch (action) {
+    case "next":
+      return state.index >= slides.length - 1 ? state : { ...initialViewerState, index: state.index + 1 };
+    case "prev":
+      return state.index <= 0 ? state : { ...initialViewerState, index: state.index - 1 };
+    case "hint":
+      return slide.hint ? { ...state, hint: !state.hint } : state;
+    case "solution":
+      return state.steps < slide.steps.length ? { ...state, steps: state.steps + 1 } : { ...state, answer: true };
+    case "answer":
+      return { ...state, answer: !state.answer };
+    case "blank":
+      return { ...state, blank: !state.blank };
+  }
+};
+
+/** Keyboard shortcut → action; null for keys the viewer leaves alone. */
+export const keyAction = (key: string): ViewerAction | null => {
+  const k = key.toLowerCase();
+  if (k === " " || k === "arrowright") return "next";
+  if (k === "arrowleft") return "prev";
+  if (k === "l") return "hint";
+  if (k === "s") return "solution";
+  if (k === "f") return "answer";
+  if (k === "b") return "blank";
+  return null;
+};
+
+// ---------- Whiteboard settings (per device) ----------
+
+export const SETTINGS_KEY = "matteboStudioSettings";
+export const TOP = { min: 15, max: 48, default: 30 };
+export const SIZE = { min: 2.5, max: 5.5, default: 4.1, step: 0.1 };
+export interface StudioSettings {
+  top: number;
+  size: number;
+}
+export const DEFAULT_SETTINGS: StudioSettings = { top: TOP.default, size: SIZE.default };
+
+const clamp = (v: unknown, range: { min: number; max: number; default: number }) => {
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) ? Math.min(range.max, Math.max(range.min, n)) : range.default;
+};
+
+export const parseSettings = (raw: string | null): StudioSettings => {
+  try {
+    const p = JSON.parse(raw ?? "null");
+    if (!isObject(p)) return DEFAULT_SETTINGS;
+    return { top: Math.round(clamp(p.top ?? p.h, TOP)), size: Math.round(clamp(p.size ?? p.s, SIZE) * 10) / 10 };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
+
+// ---------- Standalone HTML export (works offline, no student data) ----------
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);
+
+const fracHtml = (num: string, den: string) =>
+  `<span class="frac" role="img" aria-label="${esc(num)} genom ${esc(den)}"><span>${esc(num)}</span><span>${esc(den)}</span></span>`;
+
+export const richToHtml = (rich: Rich): string =>
+  rich
+    .map((s) => {
+      if (s.type === "text") return esc(s.text);
+      if (s.type === "fraction") return fracHtml(s.num, s.den);
+      if (s.type === "mixed") return `<span class="mixed">${esc(s.whole)}${fracHtml(s.num, s.den)}</span>`;
+      return `<span class="power">${esc(s.base)}<sup>${esc(s.exp)}</sup></span>`;
+    })
+    .join("");
+
+const EXPORT_CSS = `:root{--top:30vh;--math:clamp(24px,4.1vw,80px);--navy:#0f2c59}*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:.45em .7em;background:#e6edf4;color:var(--navy);font-weight:600;font-size:clamp(11px,1vw,16px);touch-action:manipulation}button:focus-visible{outline:3px solid #0066cc}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}.viewer{height:100vh;height:100dvh;overflow:hidden;position:relative;padding:var(--top) 4vw 0}.head{height:10vh;display:flex;flex-direction:column;justify-content:center;gap:4px;color:var(--navy)}.eyebrow{font-size:clamp(12px,1.3vw,20px);letter-spacing:.12em;font-weight:700;text-transform:uppercase}.head h1{font-size:clamp(22px,3vw,48px);margin:0;line-height:1.1}.stage{position:relative;height:calc(100vh - var(--top) - 18vh);height:calc(100dvh - var(--top) - 18vh)}.card{position:absolute;inset:0;background:#fff;border:1px solid #d2d2d7;border-radius:22px;box-shadow:0 10px 35px #0f2c5909;overflow:auto;padding:clamp(16px,2.4vw,36px);padding-right:46%}.card.fade{animation:appear .9s ease both}@keyframes appear{from{opacity:0}to{opacity:1}}.number{color:#0066cc;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(12px,1.2vw,18px);font-weight:700;margin-bottom:2vh}.question{font-size:var(--math);font-weight:500;line-height:1.35;overflow-wrap:break-word}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.86em;margin:0 .12em;min-width:.75em}.frac>span:first-child{border-bottom:.055em solid currentColor;padding:0 .13em .07em}.frac>span:last-child{padding:.07em .13em 0}.mixed,.power{white-space:nowrap}.power sup{font-size:.6em}.reveal{margin-top:2vh;font-size:clamp(16px,2vw,28px);line-height:1.45;color:#34465e}.reveal p{margin:.5em 0}.hint{background:#f0f3f6;border-radius:10px;padding:.6em}.answer{color:#175b49;font-weight:700}.controls{height:8vh;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.spacer{flex:1}.settings{position:fixed;z-index:5;right:4vw;bottom:9vh;width:min(330px,90vw);padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 10px 40px #0002}.settings label{display:block;margin:12px 0}.settings input{width:100%}.blank{background:#fff}.blank .card>*,.blank .head{visibility:hidden}.blank .card{border-color:transparent;box-shadow:none}@media(max-width:700px){.card{padding-right:25%}.controls{gap:3px}.head h1{font-size:22px}}@media(prefers-reduced-motion:reduce){.card.fade{animation:none}}`;
+
+const EXPORT_JS = `var $=function(id){return document.getElementById(id)},i=0,step=0,n=D.length;
+function render(a){var d=D[i];$('number').textContent=(i+1)+' av '+n+' · '+d.l;$('question').innerHTML=d.q;$('hint').innerHTML=d.h||'';$('hint').hidden=true;$('h').disabled=!d.h;$('steps').textContent='';$('answer').innerHTML='Svar: '+d.a;$('answer').hidden=true;step=0;$('prev').disabled=i===0;$('next').disabled=i===n-1;$('viewer').classList.remove('blank');if(a){$('card').classList.remove('fade');void $('card').offsetWidth;$('card').classList.add('fade')}$('card').scrollTop=0}
+function move(k){if(i+k>=0&&i+k<n){i+=k;render(true)}}
+function hint(){if(D[i].h)$('hint').hidden=!$('hint').hidden}
+function sol(){var d=D[i];if(step<d.s.length){var p=document.createElement('p');p.innerHTML=d.s[step++];$('steps').appendChild(p)}else $('answer').hidden=false}
+function ans(){$('answer').hidden=!$('answer').hidden}
+function blank(){$('viewer').classList.toggle('blank')}
+function full(){try{var e=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){alert('Helskärm kunde inte öppnas. Använd webbläsarens helskärmskommando.')}}
+function tap(id,f){$(id).onclick=function(e){f();if(e.detail)this.blur()}}
+tap('next',function(){move(1)});tap('prev',function(){move(-1)});tap('h',hint);tap('s',sol);tap('f',ans);tap('b',blank);tap('full',full);
+$('settingsBtn').onclick=function(){$('settings').hidden=!$('settings').hidden};$('closeSettings').onclick=function(){$('settings').hidden=true};
+function apply(){var h=$('height').value,s=$('size').value;document.documentElement.style.setProperty('--top',h+'vh');document.documentElement.style.setProperty('--math','clamp(24px,'+s+'vw,80px)');$('heightOut').value=h+'%';$('sizeOut').value=String(s).replace('.',',')+' vw';try{localStorage.setItem('matteboStudioSettings',JSON.stringify({h:h,s:s}))}catch(x){}}
+$('height').oninput=apply;$('size').oninput=apply;$('reset').onclick=function(){$('height').value=30;$('size').value=4.1;apply()};
+try{var p=JSON.parse(localStorage.getItem('matteboStudioSettings'));if(p){$('height').value=p.h||p.top||30;$('size').value=p.s||p.size||4.1;apply()}}catch(x){}
+document.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||!$('settings').hidden)return;var k=e.key.toLowerCase();if(t==='BUTTON'&&(k===' '||k==='enter'))return;var f={' ':function(){move(1)},arrowright:function(){move(1)},arrowleft:function(){move(-1)},l:hint,s:sol,f:ans,b:blank}[k];if(f){e.preventDefault();f()}});
+render(false);`;
+
+/** One lesson as a single self-contained HTML file: inline CSS/JS, no network, no student data. */
+export const buildStandaloneHtml = (p: StudioPresentation): string => {
+  const data = p.slides.map((s) => ({
+    l: s.label,
+    q: richToHtml(s.question),
+    h: s.hint ? richToHtml(s.hint) : "",
+    s: s.steps.map(richToHtml),
+    a: richToHtml(s.answer),
+  }));
+  // "<" never appears raw inside the script block, so the data cannot close it.
+  const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
+  return (
+    `<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+    `<title>${esc(p.title)} – Lektion ${p.lesson}</title><style>${EXPORT_CSS}</style></head><body>` +
+    `<main id="viewer" class="viewer"><header class="head"><div class="eyebrow">${esc(`Mattebo · ${describePresentation(p)}`)}</div><h1>${esc(p.title)}</h1></header>` +
+    `<section class="stage"><article class="card" id="card"><div class="number" id="number"></div><div class="question" id="question"></div>` +
+    `<div class="reveal"><p class="hint" id="hint" hidden></p><div id="steps"></div><p class="answer" id="answer" hidden></p></div></article></section>` +
+    `<nav class="controls"><button id="prev" aria-label="Föregående bild">←</button><button id="next">Nästa →</button><button id="h">Ledtråd (L)</button>` +
+    `<button id="s">Lösning (S)</button><button id="f">Facit (F)</button><button id="b">Tom tavla (B)</button><span class="spacer"></span>` +
+    `<button id="settingsBtn">Inställningar</button><button id="full">Helskärm</button></nav>` +
+    `<aside class="settings" id="settings" hidden><strong>Whiteboardinställningar</strong>` +
+    `<label>Fri höjd upptill: <output id="heightOut">30%</output><input id="height" type="range" min="15" max="48" value="30"></label>` +
+    `<label>Textstorlek: <output id="sizeOut">4,1 vw</output><input id="size" type="range" min="2.5" max="5.5" step="0.1" value="4.1"></label>` +
+    `<button id="reset">Återställ</button> <button id="closeSettings">Stäng</button></aside></main>` +
+    `<script>var D=${json};${EXPORT_JS}</script></body></html>`
+  );
+};
+
+export const exportFileName = (p: StudioPresentation) => `mattebo-studio-ak${p.grade}-${p.chapter}-${p.section}-lektion${p.lesson}.html`;

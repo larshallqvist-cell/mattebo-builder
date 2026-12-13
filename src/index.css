@@ -892,3 +892,52 @@ body::after {
   .arc-coin, .arc-turn-me, .arc-ping { animation: none; }
   .arc-fx { animation-duration: 1.2s; animation-timing-function: linear; }
 }
+
+/* Mattebo Studio – projektionsvyn. Allt ligger inom .studio-viewer så att Ocean Deep-temat inte påverkas. */
+@layer components {
+  .studio-viewer { position: fixed; inset: 0; z-index: 40; height: 100vh; height: 100dvh; overflow: hidden; background: #f5f5f7; color: #1d1d1f;
+    padding: var(--studio-top, 30dvh) 4vw 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  .studio-viewer .studio-head { height: 10vh; display: flex; flex-direction: column; justify-content: center; gap: 4px; color: #0f2c59; }
+  .studio-viewer .studio-eyebrow { font-size: clamp(12px, 1.3vw, 20px); letter-spacing: .12em; font-weight: 700; text-transform: uppercase; }
+  .studio-viewer .studio-head h1 { font-family: inherit; font-size: clamp(22px, 3vw, 48px); font-weight: 700; margin: 0; line-height: 1.1; color: inherit; letter-spacing: normal; }
+  .studio-viewer .studio-stage { position: relative; height: calc(100dvh - var(--studio-top, 30dvh) - 18vh); min-height: 0; }
+  .studio-viewer .studio-card { position: absolute; inset: 0; background: #fff; border: 1px solid #d2d2d7; border-radius: 22px; box-shadow: 0 10px 35px #0f2c5909;
+    overflow: auto; padding: clamp(16px, 2.4vw, 36px); padding-right: 46%; }
+  .studio-viewer .studio-fade { animation: studio-appear .9s ease both; }
+  .studio-viewer .studio-number { color: #0066cc; text-transform: uppercase; letter-spacing: .08em; font-size: clamp(12px, 1.2vw, 18px); font-weight: 700; margin-bottom: 2vh; }
+  .studio-viewer .studio-question { font-size: var(--studio-math, clamp(24px, 4.1vw, 80px)); font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+  .studio-viewer .studio-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .86em; margin: 0 .12em; min-width: .75em; }
+  .studio-viewer .studio-frac > span:first-child { border-bottom: .055em solid currentColor; padding: 0 .13em .07em; }
+  .studio-viewer .studio-frac > span:last-child { padding: .07em .13em 0; }
+  .studio-viewer .studio-nowrap { white-space: nowrap; }
+  .studio-viewer .studio-nowrap sup { font-size: .6em; }
+  .studio-viewer .studio-reveal { margin-top: 2vh; font-size: clamp(16px, 2vw, 28px); line-height: 1.45; color: #34465e; }
+  .studio-viewer .studio-reveal p { margin: .5em 0; }
+  .studio-viewer .studio-hint { background: #f0f3f6; border-radius: 10px; padding: .6em; }
+  .studio-viewer .studio-answer { color: #175b49; font-weight: 700; }
+  .studio-viewer .studio-controls { height: 8vh; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .studio-viewer .studio-spacer { flex: 1; }
+  .studio-viewer .studio-btn { display: inline-flex; align-items: center; cursor: pointer; border: 0; border-radius: 10px; padding: .45em .7em; background: #e6edf4; color: #0f2c59;
+    font-family: inherit; font-weight: 600; font-size: clamp(11px, 1vw, 16px); line-height: 1.3; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .studio-viewer .studio-btn:focus-visible { outline: 3px solid #0066cc; outline-offset: 1px; }
+  .studio-viewer .studio-btn:disabled { opacity: .35; cursor: default; }
+  .studio-viewer .studio-btn[aria-pressed="true"] { background: #cfdcea; }
+  .studio-viewer .studio-picker { --background: 210 39% 93%; --foreground: 216 71% 20%; --input: 210 30% 82%; --accent: 210 39% 86%; --accent-foreground: 216 71% 20%; display: inline-flex; }
+  .studio-viewer .studio-picker > button { height: auto; padding: .45em .7em; border-radius: 10px; font-size: clamp(11px, 1vw, 16px); font-weight: 600; }
+  .studio-viewer .studio-settings { position: fixed; z-index: 5; right: 4vw; bottom: 9vh; width: min(330px, 90vw); padding: 20px; background: #fff; color: #1d1d1f;
+    border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 10px 40px #0002; font-size: 15px; }
+  .studio-viewer .studio-settings label { display: block; margin: 12px 0; }
+  .studio-viewer .studio-settings input { width: 100%; }
+  .studio-viewer .studio-settings-actions { display: flex; gap: 7px; }
+  .studio-viewer .studio-settings .studio-btn { font-size: 14px; }
+  .studio-viewer.studio-blank { background: #fff; }
+  .studio-viewer.studio-blank .studio-card > *, .studio-viewer.studio-blank .studio-head { visibility: hidden; }
+  .studio-viewer.studio-blank .studio-card { border-color: transparent; box-shadow: none; }
+  @media (max-width: 700px) {
+    .studio-viewer .studio-card { padding-right: 25%; }
+    .studio-viewer .studio-controls { gap: 3px; }
+    .studio-viewer .studio-head h1 { font-size: 22px; }
+  }
+}
+@keyframes studio-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .studio-viewer .studio-fade { animation: none; } }

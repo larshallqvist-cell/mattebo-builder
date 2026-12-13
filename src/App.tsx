@@ -21,6 +21,7 @@ import Kistan from "./pages/Kistan";
 import Geometrigymmet from "./pages/Geometrigymmet";
 import Mangdtraning from "./pages/Mangdtraning";
 import FemSnabba from "./pages/FemSnabba";
+import Studio from "./pages/Studio";
 import Sannolikhet from "./pages/Sannolikhet";
 import Linjen from "./pages/Linjen";
 import SankaSkepp from "./pages/SankaSkepp";
@@ -46,6 +47,7 @@ const AnimatedRoutes = () => {
         <Route path="/ak8" element={<Ak8 />} />
         <Route path="/ak9" element={<Ak9 />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/studio" element={<LoginGate><Studio /></LoginGate>} />
         <Route path="/braklabbet" element={<LoginGate><Braklabbet /></LoginGate>} />
         <Route path="/tabelltestet" element={<LoginGate><Tabelltest /></LoginGate>} />
         <Route path="/algebra" element={<LoginGate><Algebra /></LoginGate>} />

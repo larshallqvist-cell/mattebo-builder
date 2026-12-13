@@ -1,0 +1,1 @@
+REVOKE ALL ON public.studio_presentations FROM anon;
