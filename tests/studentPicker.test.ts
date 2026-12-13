@@ -78,3 +78,11 @@ describe("glasspinneburken", () => {
     expect(result?.state.drawn).toEqual(["4", "2"]);
   });
 });
+import { confettiPieces as _confetti, PARTY_COLORS as _party } from "../src/lib/studentPicker";
+test("konfetti: inget före första draget, sedan en skur i partyfärger", () => {
+  expect(_confetti(0)).toEqual([]);
+  const pieces = _confetti(1);
+  expect(pieces.length).toBe(54);
+  expect(new Set(pieces.map((p) => p.color)).size).toBeGreaterThan(_party.length);
+  expect(pieces.every((p) => p.y > 0 && p.size >= 8)).toBe(true);
+});

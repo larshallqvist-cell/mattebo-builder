@@ -70,3 +70,23 @@ export function drawStudent(students: PickerStudent[], state: PickerDay, random 
   if (!student) return null;
   return { student, state: { ...state, drawn: [...drawn, student.id] }, reshuffled };
 }
+/** Party colours for the Studio draw; all readable as large text on the white card. */
+export const PARTY_COLORS = ["#d6336c", "#e8590c", "#2f9e44", "#1c7ed6", "#7048e8", "#0c8599"] as const;
+const CONFETTI_COLORS = [...PARTY_COLORS, "#f2c230", "#5cbdb9"];
+
+export interface ConfettiPiece { x: number; y: number; rotate: number; delay: number; size: number; ratio: number; round: boolean; color: string }
+
+/** One burst of confetti: pieces fly up and out from the name, then fall. Decorative only. */
+export function confettiPieces(burst: number, count = 54, random: () => number = Math.random): ConfettiPiece[] {
+  if (burst <= 0) return [];
+  return Array.from({ length: count }, (_, i) => ({
+    x: Math.round((random() - 0.5) * 900),
+    y: Math.round(120 + random() * 260),
+    rotate: Math.round((random() - 0.5) * 1080),
+    delay: Math.round(random() * 180),
+    size: 8 + Math.round(random() * 8),
+    ratio: 0.45 + random() * 0.9,
+    round: random() < 0.25,
+    color: CONFETTI_COLORS[(i + burst) % CONFETTI_COLORS.length],
+  }));
+}

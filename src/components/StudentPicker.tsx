@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Dices, Loader2, RotateCcw, Users, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, pickerDisplayNames, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
+import { drawStudent, groupStudents, lessonGroup, parsePickerDay, schoolDay, pickerTickDelay, pickerDisplayNames, PARTY_COLORS, confettiPieces, type PickerGroup, type PickerStudent } from "@/lib/studentPicker";
 
 export default function StudentPicker({ grade, events }: { grade: number; events: CalendarEvent[] }) {
   const { isAdmin, user } = useAuth();
@@ -38,6 +38,9 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
   const [reel, setReel] = useState<PickerStudent[]>([]);
   const [spinNumber, setSpinNumber] = useState(0);
   const [reshuffled, setReshuffled] = useState(false);
+  // Studio party mode: every finished draw gets a new burst of confetti and a colour.
+  const [burst, setBurst] = useState(0);
+  const confetti = useMemo(() => confettiPieces(burst), [burst]);
   const [storageError, setStorageError] = useState(false);
   const key = `mattebo-picker-${teacherId}-${grade}`;
   const [dayState, setDayState] = useState(() => {
@@ -119,7 +122,7 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
     setReshuffled(result.reshuffled);
     busy.current = true; setSpinning(true);
     const candidates = members.filter((s) => !state.absent.includes(s.id));
-    const finish = () => { setDisplay(result.student); setSpinning(false); busy.current = false; timer.current = null; };
+    const finish = () => { setBurst((v) => v + 1); setDisplay(result.student); setSpinning(false); busy.current = false; timer.current = null; };
     const names: PickerStudent[] = [];
     for (let i = 0; i < 34; i++) {
       const previous = names[names.length - 1];
@@ -155,7 +158,9 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
     return () => document.removeEventListener("keydown", onKey);
   }, [studio, keyboardPaused, listOpen, collapsed]);
 
-  if (studio) return <section className={`studio-draw${collapsed ? " studio-draw-collapsed" : ""}`} aria-label="Glasspinneburken">
+  const partyColor = spinning ? PARTY_COLORS[spinNumber % PARTY_COLORS.length] : display && burst ? PARTY_COLORS[burst % PARTY_COLORS.length] : undefined;
+  const won = !spinning && !!display && burst > 0;
+  if (studio) return <section className={`studio-draw${collapsed ? " studio-draw-collapsed" : ""}${won ? " studio-draw-won" : ""}`} style={partyColor ? { "--party": partyColor } as CSSProperties : undefined} aria-label="Glasspinneburken">
     <header className="studio-draw-head">
       <span>Glasspinneburken · {label}</span>
       <div>
@@ -165,7 +170,7 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
     </header>
     {!collapsed && <>
       <div className="studio-draw-name" aria-live={spinning ? "off" : "polite"} aria-atomic="true" data-testid="studio-drawn-name">
-        <motion.span key={spinning ? spinNumber : display?.id ?? "ready"} initial={reduceMotion ? false : spinning ? { y: -8, opacity: .45 } : { scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ duration: spinning ? .04 : .2 }}>
+        <motion.span key={spinning ? spinNumber : won ? `won-${burst}` : "ready"} style={{ color: partyColor }} initial={reduceMotion ? false : spinning ? { y: -8, opacity: .45 } : won ? { scale: .55, rotate: -4 } : { scale: .97 }} animate={{ y: 0, opacity: 1, scale: 1, rotate: 0 }} transition={spinning ? { duration: .04 } : won ? { type: "spring", stiffness: 320, damping: 11 } : { duration: .2 }}>
           {loading ? "Hämtar elever…" : error ? "Kunde inte hämta eleverna" : spinning ? shownName(reel[spinNumber]) : shownName(display) ?? (present.length ? "Vems tur?" : "Ingen närvarande")}
         </motion.span>
       </div>
@@ -173,6 +178,9 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
         <span role="status">{reshuffled ? "Ny omgång · " : ""}{present.length} närvarande · {remaining.length} kvar i burken</span>
         {error ? <button type="button" className="studio-btn" onClick={() => setRetry((v) => v + 1)}>Försök igen</button> : <button type="button" className="studio-btn studio-draw-button" onClick={(e) => { draw(); if (e.detail > 0) e.currentTarget.blur(); }} disabled={loading || spinning || !present.length}><Dices size={22} />{spinning ? "Drar en glasspinne…" : "Slumpa elev (E)"}</button>}
       </footer>
+      {won && !reduceMotion && <div key={burst} className="studio-confetti" aria-hidden="true" data-testid="studio-confetti">
+        {confetti.map((c, i) => <i key={i} style={{ "--x": `${c.x}px`, "--y": `${c.y}px`, "--r": `${c.rotate}deg`, "--d": `${c.delay}ms`, background: c.color, width: c.size, height: c.size * c.ratio, borderRadius: c.round ? "50%" : 2 } as CSSProperties} />)}
+      </div>}
       {storageError && <p role="alert">Drag och frånvaro kan inte sparas på den här enheten.</p>}
     </>}
     {listOpen && <aside className="studio-draw-list" role="dialog" aria-label="Frånvaro och grupp" onKeyDown={(e) => { if (e.key === "Escape") setListOpen(false); }}>

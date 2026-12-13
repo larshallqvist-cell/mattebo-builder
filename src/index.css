@@ -935,6 +935,10 @@ body::after {
   .studio-viewer .studio-top-picker { position: absolute; inset: 0 0 auto; height: var(--studio-top, 30dvh); display: flex; align-items: center; justify-content: center; padding: 10px 4vw; }
   .studio-viewer .studio-draw { position: relative; width: min(840px, 100%); max-height: 100%; height: min(280px, 100%); display: flex; flex-direction: column; padding: 10px 20px; border: 1px solid #d2d2d7; border-radius: 20px; background: #fff; color: #0f2c59; box-shadow: 0 8px 28px #0f2c5909; }
   .studio-viewer .studio-draw-collapsed { height: auto; }
+  .studio-viewer .studio-draw { transition: border-color .3s, box-shadow .3s; }
+  .studio-viewer .studio-draw-won { border-color: var(--party); box-shadow: 0 0 0 4px color-mix(in srgb, var(--party) 22%, transparent), 0 8px 28px #0f2c5914; }
+  .studio-viewer .studio-confetti { position: absolute; left: 50%; top: 45%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+  .studio-viewer .studio-confetti i { position: absolute; left: 0; top: 0; opacity: 0; animation: studio-confetti 1.9s cubic-bezier(.15,.7,.3,1) var(--d) forwards; }
   .studio-viewer .studio-draw-head, .studio-viewer .studio-draw-footer, .studio-viewer .studio-draw-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
   .studio-viewer .studio-draw-head { font-size: clamp(11px, 1.1vw, 17px); font-weight: 600; }
   .studio-viewer .studio-draw-head > div { display: flex; gap: 6px; }
@@ -966,6 +970,12 @@ body::after {
     .studio-viewer .studio-controls { gap: 3px; }
     .studio-viewer .studio-head h1 { font-size: 22px; }
   }
+}
+@keyframes studio-confetti {
+  0% { transform: translate(0, 0) rotate(0) scale(.3); opacity: 1; }
+  35% { transform: translate(calc(var(--x) * .8), calc(var(--y) * -.22)) rotate(calc(var(--r) * .5)) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.9); opacity: 0; }
 }
 @keyframes studio-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .studio-viewer .studio-fade { animation: none; } }
