@@ -27,3 +27,8 @@
 - [x] Skrivskyddade verktyg för elevnamn och spelresultat utan elev-e-postadresser.
 - [x] Kontrollera behörigheter, alla 13 spelens resultatläsning, samtyckessida och integrationskatalog; 16 tester passerar.
 - [ ] Publicering och anslutning i användarens ChatGPT (väntar på användaren).
+
+## Exportera elevresultat för analys
+- [x] Excel-export i lärarpanelen med flikar, årskurs- och datumval, skrivskyddad.
+- [x] Elevnamn och årskurs i filen (lärarens önskemål), valbart att stänga av namn.
+- [x] Testa nedladdningen som inloggad lärare och kontrollera filens innehåll (alla årskurser, Åk 6 med datumintervall, utan namn).
