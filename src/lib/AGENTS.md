@@ -1,5 +1,10 @@
 # src/lib rules
 
+## External game-result integration
+- `src/lib/mcp/` exposes read-only game data through the SDK-generated Classic function; every tool verifies OAuth with a client claim and `is_approved_teacher()` using the caller-scoped client, preserving RLS. Never use privileged keys or anonymous fallback, because student results are private.
+- `gameResults.ts` is the allowlisted projection and pagination contract: no student email, free-text answers or teacher notes; sanitize nested progress with the existing game parsers and follow actual returned page lengths, because partial histories must not be presented as full summaries.
+- `oauthReturnPath.ts` canonicalizes local sign-in returns; allow only the existing drill and exact consent route, retaining authorization query/hash through the managed Google wrapper, because a lost return URL breaks external consent.
+
 ## Tabelltestet speech and microphone (tabelltestVoice.ts, Tabelltest page)
 - Microphone level meters analyze live audio locally through Web Audio only while voice input or the pre-test microphone check is active, stopping tracks and closing the audio context on stop/unmount; never record or upload meter audio. Tabelltestet keeps the same meter mounted from pre-test checking into the test and starts speech recognition on the Start click, so permission and audio levels can be checked before timing begins.
 - Tabelltestet restarts unexpectedly ended speech sessions with bounded backoff and a fresh utterance handler; explicit stops and terminal recognition errors never restart, preventing silent loss of listening without retry loops. Stable tens use a longer finite debounce to allow compounds without waiting indefinitely for browser final results.

@@ -3,7 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useToast } from "@/hooks/use-toast";
-import { isAllowedReturnPath } from "@/lib/braklabbetGate";
+import { loginReturnPath } from "@/lib/oauthReturnPath";
 import { STUDENT_VIEW_KEY, effectiveIsAdmin, studentViewEnabled } from "@/lib/studentView";
 
 type AccessStatus = "loading" | "approved" | "pending" | "denied" | null;
@@ -132,13 +132,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signInWithGoogle = async (returnPath?: unknown) => {
     try {
       // Remember where to land after OAuth; PostLoginRedirect navigates there once the session exists.
-      if (isAllowedReturnPath(returnPath)) {
-        sessionStorage.setItem(POST_LOGIN_PATH_KEY, returnPath);
+      const next = loginReturnPath(returnPath);
+      if (next !== "/") {
+        sessionStorage.setItem(POST_LOGIN_PATH_KEY, next);
       } else {
         sessionStorage.removeItem(POST_LOGIN_PATH_KEY);
       }
       const { error } = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: next.startsWith("/.lovable/oauth/consent") ? new URL(next, window.location.origin).href : window.location.origin,
       });
 
       if (error) {

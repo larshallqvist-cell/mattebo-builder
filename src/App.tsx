@@ -32,6 +32,7 @@ import SheetConfig from "./components/SheetConfig";
 import YouTubeOverlay from "./components/YouTubeOverlay";
 import PostLoginRedirect from "./components/PostLoginRedirect";
 import StudentActivityTracker from "./components/StudentActivityTracker";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const AnimatedRoutes = () => {
         <Route path="/ak8" element={<Ak8 />} />
         <Route path="/ak9" element={<Ak9 />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
         <Route path="/studio" element={<LoginGate><Studio /></LoginGate>} />
         <Route path="/braklabbet" element={<LoginGate><Braklabbet /></LoginGate>} />
         <Route path="/tabelltestet" element={<LoginGate><Tabelltest /></LoginGate>} />

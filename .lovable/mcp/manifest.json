@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.1",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://elzqxtrncamxiymbjqio.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "mattebo-builder",
+      "version": "1.0.0",
+      "title": "Mattebo Builder"
+    },
+    "tools": [
+      {
+        "name": "list_result_games",
+        "title": "Spel med sparade resultat",
+        "description": "Lista de interna spel vars sparade elevresultat läraren kan läsa. Sänka skepp sparar inga resultat.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_class_students",
+        "title": "Elever per årskurs",
+        "description": "Läs en sida elevnamn och elev-ID:n i Åk 6–9 för resultatläsning. Inga e-postadresser. Följ next_offset för fler elever.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "grade": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 9,
+              "description": "Årskurs 6–9."
+            },
+            "offset": {
+              "default": 0,
+              "description": "Sidans start, eller föregående next_offset.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "default": 50,
+              "description": "Högst 100 elever per anrop.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "grade"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "read_game_results",
+        "title": "Elevens sparade spelresultat",
+        "description": "Läs en sida sparade resultat för en elev och ett internt spel. Returnerar namn och resultat, inte e-post, fritextsvar eller läraranteckningar. Följ next_offset tills null innan hela historiken sammanfattas.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "student_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "student_id från list_class_students."
+            },
+            "game": {
+              "type": "string",
+              "enum": [
+                "algebra",
+                "procent",
+                "brak",
+                "ekvationer",
+                "koordinater",
+                "linjen",
+                "tabelltestet",
+                "braklabbet",
+                "kistan",
+                "sannolikhet",
+                "enheter",
+                "mangdtraning",
+                "femsnabba"
+              ],
+              "description": "Spel-ID från list_result_games."
+            },
+            "offset": {
+              "default": 0,
+              "description": "Sidans start, eller föregående next_offset.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "default": 50,
+              "description": "Högst 100 resultatrader per anrop.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "student_id",
+            "game"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

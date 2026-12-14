@@ -21,3 +21,9 @@
 ## Studio: glasspinneburken
 - [x] Centrerad burk ovanför tavelgränsen, E/snabbare snurr, frånvaro/grupp och döljning.
 - [x] Verifiera placering, drag och presentationskontroller på dator och iPad-storlek (även 15 % och helskärm).
+
+## ChatGPT: interna spelresultat
+- [ ] Säker lärarinloggning och samtycke för extern ChatGPT-koppling.
+- [ ] Skrivskyddade verktyg för elevnamn och spelresultat utan elev-e-postadresser.
+- [ ] Kontrollera behörigheter, resultatläsning, samtycke och integrationskatalog.
+- [ ] Publicering och anslutning i användarens ChatGPT (väntar på användaren).

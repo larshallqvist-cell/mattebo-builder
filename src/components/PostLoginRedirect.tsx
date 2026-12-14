@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, POST_LOGIN_PATH_KEY } from "@/contexts/AuthContext";
-import { isAllowedReturnPath } from "@/lib/braklabbetGate";
+import { loginReturnPath } from "@/lib/oauthReturnPath";
 
-/** After Google OAuth returns to the site root, send the user back to the approved page (only /braklabbet). */
+/** Restore the exact approved drill or consent URL after Google sign-in. */
 const PostLoginRedirect = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -13,8 +13,9 @@ const PostLoginRedirect = () => {
     const path = sessionStorage.getItem(POST_LOGIN_PATH_KEY);
     if (path === null) return;
     sessionStorage.removeItem(POST_LOGIN_PATH_KEY);
-    if (isAllowedReturnPath(path) && path !== window.location.pathname) {
-      navigate(path, { replace: true });
+    const next = loginReturnPath(path);
+    if (next !== "/" && next !== window.location.pathname + window.location.search + window.location.hash) {
+      navigate(next, { replace: true });
     }
   }, [user, navigate]);
 

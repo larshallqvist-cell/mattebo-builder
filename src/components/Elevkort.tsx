@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -65,6 +67,7 @@ export default function Elevkort() {
   const [error, setError] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<CardData | null>(null);
+  const [dataStudent, setDataStudent] = useState("");
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -108,9 +111,25 @@ export default function Elevkort() {
   const active = selected && students.some((s) => s.user_id === selected) ? selected : students[0]?.user_id ?? "";
   const current = roster.find((s) => s.user_id === active);
 
+  useWebMCP({
+    name: "read_visible_tabelltest_results",
+    description: "Läs namnet och de upp till tolv Tabelltest-resultat som visas i det öppna elevkortet. Ändrar inte elevval eller resultat.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: isAdmin,
+    execute: () => runWebMCPTool("read_visible_tabelltest_results", () => {
+      if (!isAdmin) throw new Error("Lärarbehörighet krävs.");
+      if (loading || cardLoading || dataStudent !== active) throw new Error("Elevkortet laddas. Försök igen när resultaten visas.");
+      if (error) throw new Error("Elevkortets resultat kunde inte hämtas.");
+      if (!current || !students.some((s) => s.user_id === current.user_id) || !data) return "Inget elevkort visas.";
+      return `${current.full_name} · ${classLabel(current.class_grade)}\n` + (data.tabell.length ? data.tabell.slice(0, 12).map((r) => `${r.score}/${r.total} · ${formatSeconds(r.avg_time_ms)} · ${r.passed ? "Godkänt" : "Ej godkänt"} · ${r.input_mode === "keyboard" ? "Tangentbord" : "Röst"} · ${fmtDateTime(r.created_at)}`).join("\n") : "Testet är inte gjort ännu.");
+    }),
+  });
+
   useEffect(() => {
     if (!isAdmin || !active) {
       setData(null);
+      setDataStudent("");
       return;
     }
     let cancelled = false;
@@ -138,6 +157,7 @@ export default function Elevkort() {
         supabase.from("fem_snabba_rounds").select("id,grade,pack_key,title,is_open"),
       ]);
       if (cancelled) return;
+      setDataStudent(active);
       const results = [tabell, algebra, fractions, missions, responses, surveys, visits, logs, procent, ekvation, brak, koordinat, kistan, linje, sannolikhet, gym, mangd, femsnabba, femrounds];
       if (results.some((r) => r.error)) {
         setError(true);

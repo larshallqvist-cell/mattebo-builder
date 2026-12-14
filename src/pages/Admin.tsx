@@ -240,6 +240,14 @@ const Admin = () => {
         <CollapsibleAdminSection title="Elevkort" icon={<IdCard className="w-5 h-5" />}>
           <Elevkort />
         </CollapsibleAdminSection>
+        <CollapsibleAdminSection title="ChatGPT – spelresultat" icon={<Shield className="w-5 h-5" />}>
+          <div className="p-5 space-y-3 text-sm">
+            <p className="font-semibold">Skrivskyddad koppling för godkända lärare</p>
+            <p className="text-muted-foreground">När kopplingen ansluts får ChatGPT läsa elevnamn, årskurs och sparade resultat från de interna spelen. Du loggar in med ditt Mattebo-konto och godkänner klienten.</p>
+            <p className="text-muted-foreground">Inga elev-e-postadresser, fritextsvar, läraranteckningar eller provresultat från kalkylblad ingår. Resultaten kan inte ändras. Sänka skepp sparar inga resultat.</p>
+            <p className="text-muted-foreground">Den här sidan aktiverar inte anslutningen i ChatGPT. Nya versioner av kopplingen kräver publicering av Mattebo.</p>
+          </div>
+        </CollapsibleAdminSection>
         <CollapsibleAdminSection title="Provresultat (kalkylblad)" icon={<ClipboardList className="w-5 h-5" />}>
           <ExamSheetsEditor />
         </CollapsibleAdminSection>
