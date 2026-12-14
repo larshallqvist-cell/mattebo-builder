@@ -32,3 +32,7 @@
 - [x] Excel-export i lärarpanelen med flikar, årskurs- och datumval, skrivskyddad.
 - [x] Elevnamn och årskurs i filen (lärarens önskemål), valbart att stänga av namn.
 - [x] Testa nedladdningen som inloggad lärare och kontrollera filens innehåll (alla årskurser, Åk 6 med datumintervall, utan namn).
+
+## Sökmotorgranskning
+- [x] Egna sidtitlar/beskrivningar per sida, delningsbild, sitemap, Om-avsnitt och tydliga årskurslänkar.
+- [ ] Google Search Console: verifiera mattebo.com och skicka in sitemap (kräver publicering).
