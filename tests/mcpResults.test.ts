@@ -19,7 +19,8 @@ const client = {
     return query;
   },
 };
-mock.module("../src/lib/mcp/supabase", () => ({ teacherClient: async () => { if (deny) throw new Error("Lärarkonto krävs"); return client; } }));
+const actualAuth = await import("../src/lib/mcp/supabase");
+mock.module("../src/lib/mcp/supabase", () => ({ ...actualAuth, teacherClient: async () => { if (deny) throw new Error("Lärarkonto krävs"); return client; } }));
 const { default: students } = await import("../src/lib/mcp/tools/list-students");
 const { default: games } = await import("../src/lib/mcp/tools/list-games");
 const { default: results } = await import("../src/lib/mcp/tools/read-results");

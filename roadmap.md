@@ -23,7 +23,7 @@
 - [x] Verifiera placering, drag och presentationskontroller på dator och iPad-storlek (även 15 % och helskärm).
 
 ## ChatGPT: interna spelresultat
-- [ ] Säker lärarinloggning och samtycke för extern ChatGPT-koppling.
-- [ ] Skrivskyddade verktyg för elevnamn och spelresultat utan elev-e-postadresser.
-- [ ] Kontrollera behörigheter, resultatläsning, samtycke och integrationskatalog.
+- [x] Säker lärarinloggning och samtycke för extern ChatGPT-koppling (samtyckesbeslut testade med simulerad klient).
+- [x] Skrivskyddade verktyg för elevnamn och spelresultat utan elev-e-postadresser.
+- [x] Kontrollera behörigheter, alla 13 spelens resultatläsning, samtyckessida och integrationskatalog; 16 tester passerar.
 - [ ] Publicering och anslutning i användarens ChatGPT (väntar på användaren).
