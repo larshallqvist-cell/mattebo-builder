@@ -35,4 +35,4 @@
 
 ## Sökmotorgranskning
 - [x] Egna sidtitlar/beskrivningar per sida, delningsbild, sitemap, Om-avsnitt och tydliga årskurslänkar.
-- [ ] Google Search Console: verifiera mattebo.com och skicka in sitemap (kräver publicering).
+- [x] Google Search Console: mattebo.com verifierad och sitemap inskickad.
