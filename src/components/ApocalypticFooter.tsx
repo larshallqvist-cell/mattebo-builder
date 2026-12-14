@@ -29,12 +29,8 @@ const ApocalypticFooter = () => {
               Om sidan
             </a>
             <span className="text-muted-foreground/30">|</span>
-            <a href="#contact" className="nav-link">
-              Kontakta oss
-            </a>
-            <span className="text-muted-foreground/30">|</span>
             <a href="#resources" className="nav-link">
-              Resurser
+              Årskurser
             </a>
           </div>
 

@@ -27,6 +27,7 @@ import Linjen from "./pages/Linjen";
 import SankaSkepp from "./pages/SankaSkepp";
 import NotFound from "./pages/NotFound";
 import LoginGate from "./components/LoginGate";
+import RouteHead from "./components/RouteHead";
 import ChalkDust from "./components/ChalkDust";
 import SheetConfig from "./components/SheetConfig";
 import YouTubeOverlay from "./components/YouTubeOverlay";
@@ -82,6 +83,7 @@ const App = () => (
           <SheetConfig />
           <PostLoginRedirect />
           <StudentActivityTracker />
+          <RouteHead />
           <AnimatedRoutes />
         </BrowserRouter>
       </TooltipProvider>

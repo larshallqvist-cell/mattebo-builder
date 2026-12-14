@@ -14,7 +14,7 @@ const ApocalypticGradeCard = ({ grade, delay = 0 }: ApocalypticGradeCardProps) =
   const floatClass = delay % 2 === 0 ? "animate-float" : "animate-float-delayed";
 
   return (
-    <Link to={`/ak${grade}`} className="block touch-manipulation" onClick={() => hapticFeedback('medium')}>
+    <Link to={`/ak${grade}`} aria-label={`Årskurs ${grade}`} className="block touch-manipulation" onClick={() => hapticFeedback('medium')}>
       {/* Float lives on its own wrapper so framer-motion's transforms never cancel it (Safari/iPad). */}
       <div className={`rounded-full ${floatClass}`} style={{ animationDelay: `${delay * 0.5}s` }}>
       <motion.div
