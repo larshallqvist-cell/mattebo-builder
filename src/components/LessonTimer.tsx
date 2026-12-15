@@ -1,5 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useCalendarEvents } from "@/hooks/useCalendarEvents";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
 interface LessonTimerProps {
   grade: number;
@@ -35,6 +38,7 @@ function piePath(fraction: number): string {
 const LessonTimer = ({ grade, size = DEFAULT_SIZE, hideClock = false }: LessonTimerProps) => {
   const { upcomingEvents } = useCalendarEvents(grade);
   const [now, setNow] = useState(() => Date.now());
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -73,8 +77,18 @@ const LessonTimer = ({ grade, size = DEFAULT_SIZE, hideClock = false }: LessonTi
     minute: "2-digit",
   });
 
+  const dial = (
+    <svg viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} className="w-full h-full" aria-hidden="true">
+      <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="white" stroke="hsl(var(--border))" strokeWidth="1.5" />
+      <path d={piePath(fraction)} fill={isUrgent ? "hsl(0 80% 50%)" : "hsl(0 70% 55%)"} />
+    </svg>
+  );
+
   return (
-    <div className="flex flex-col items-center justify-center gap-1">
+    <Dialog open={expanded} onOpenChange={setExpanded}>
+    <DialogPrimitive.Trigger asChild>
+    <button type="button" aria-label="Förstora lektionstimern" title="Förstora lektionstimern"
+      className="flex flex-col items-center justify-center gap-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <div
         className={`relative ${isUrgent ? "animate-pulse" : ""}`}
         style={{ width: size, height: size }}
@@ -115,7 +129,30 @@ const LessonTimer = ({ grade, size = DEFAULT_SIZE, hideClock = false }: LessonTi
           {clockStr}
         </span>
       )}
-    </div>
+    </button>
+    </DialogPrimitive.Trigger>
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        className="fixed z-50 flex flex-col items-center justify-center rounded-2xl border bg-background text-foreground shadow-2xl"
+        style={{ inset: "3dvh 3vw", padding: "clamp(12px, 2vw, 32px)" }}
+      >
+        <DialogTitle className="sr-only">Lektionstimer</DialogTitle>
+        <DialogDescription className="sr-only">Återstående lektionstid. Stäng med knappen eller Escape för att återgå till klassidan.</DialogDescription>
+        <DialogClose className="absolute right-3 top-3 flex min-h-12 min-w-12 items-center justify-center rounded-full bg-muted text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Stäng stor timer">
+          <X className="h-6 w-6" aria-hidden="true" />
+        </DialogClose>
+        <div className={isUrgent ? "motion-safe:animate-pulse" : ""} data-testid="large-timer-dial"
+          style={{ width: "min(88vw, 70dvh)", height: "min(88vw, 70dvh)", flexShrink: 0 }}>
+          {dial}
+        </div>
+        <div role="timer" className="text-center font-bold tabular-nums leading-none" style={{ fontSize: "clamp(40px, min(10vw, 9dvh), 140px)" }}>
+          {timeDisplay}
+        </div>
+        <p className="mt-3 text-center text-muted-foreground" style={{ fontSize: "clamp(14px, 2.5dvh, 28px)" }}>kvar av lektionen</p>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+    </Dialog>
   );
 };
 

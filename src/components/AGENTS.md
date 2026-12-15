@@ -8,3 +8,5 @@
 - Studio mounts one TeacherPicker in `studio` mode in the centered top zone, reusing roster/day/draw state; its shorter timing uses pickerTickDelay (tested), and E is paused for settings, roster, collapse and dialogs so presentation keys never conflict. The original picker and standalone export stay unchanged.
 - All TeacherPicker reels and winners use pickerDisplayNames from the full class (tested): first names unless duplicated, then full names; roster labels and surname-based grouping keep the original names so attendance never changes identification.
 - Studio draw party effects (cycling name colours, CSS confetti burst and coloured card on the winner) are decorative only: pieces come from confettiPieces in src/lib/studentPicker.ts, are pointer-events none, aria-hidden and skipped for reduced motion, so they never affect fairness, keys or the board; no canvas, to stay light on school devices.
+
+- LessonTimer keeps one calendar subscription and countdown for both its compact trigger and large Radix dialog; expansion changes presentation only, so opening or closing never resets lesson time.
