@@ -26,6 +26,8 @@ export interface Task {
   mathExpression?: string;
   answer: string;
   answerValue?: Frac;
+  /** Only the printed form counts as the answer (e.g. a simplified fraction). */
+  exactForm: boolean;
   acceptable: string[];
   solution: string[];
   hints: string[];

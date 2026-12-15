@@ -6,7 +6,7 @@ import { ALGEBRA } from "./algebra";
 import { ARITMETIK } from "./aritmetik";
 import { BRAK } from "./brak";
 import { PROCENT } from "./procent";
-import { F, LEVELS, dec, makeRng, mixSeed, plain, terminating, type AreaId, type Level, type Subtopic, type Task } from "./core";
+import { F, LEVELS, dec, makeRng, mixSeed, plain, terminating, type AreaId, type Draft, type Level, type Subtopic, type Task } from "./core";
 
 export * from "./core";
 
@@ -94,6 +94,18 @@ export const levelCounts = (count: number, dist: Record<Level, number>): Record<
 };
 export const levelPercents = (dist: Record<Level, number>) => levelCounts(100, dist);
 
+/** Turns a generator's draft into the full task contract (shared by worksheets and on-screen training). */
+export const toTask = (d: Draft, sub: Subtopic, level: Level, grade: number, seed: number, id: string): Task => {
+  const forms = d.value && !d.exactForm ? [plain(F(d.value)), ...(terminating(d.value) ? [dec(d.value)] : [])] : [];
+  const answerType = d.answerType ?? "value";
+  return {
+    id, type: d.type, grade, area: sub.area, subtopic: sub.id, level,
+    text: d.text, mathExpression: d.expr, answer: d.answer, answerValue: d.value, exactForm: Boolean(d.exactForm),
+    acceptable: [...new Set([plain(d.answer), ...forms, ...(d.acceptable ?? [])])],
+    solution: (d.solution ?? []).filter((s, k, all) => s !== all[k - 1]), hints: d.hints ?? [], answerType, manual: answerType === "reasoning", seed,
+  };
+};
+
 const TRIES = 80;
 export interface Worksheet { tasks: Task[]; requested: number; /** Tasks that could not be made without repeating one. */ missing: number }
 
@@ -113,14 +125,7 @@ export const generateWorksheet = (config: WorksheetConfig): Worksheet => {
         const d = r.pick(sub.gens[level])(r, config.grade), key = plain(d.text);
         if (seen.has(key)) continue;
         seen.add(key);
-        const forms = d.value && !d.exactForm ? [plain(F(d.value)), ...(terminating(d.value) ? [dec(d.value)] : [])] : [];
-        const answerType = d.answerType ?? "value";
-        tasks.push({
-          id: `${config.seed}-${slot + 1}`, type: d.type, grade: config.grade, area: sub.area, subtopic: sub.id, level,
-          text: d.text, mathExpression: d.expr, answer: d.answer, answerValue: d.value,
-          acceptable: [...new Set([plain(d.answer), ...forms, ...(d.acceptable ?? [])])],
-          solution: (d.solution ?? []).filter((s, k, all) => s !== all[k - 1]), hints: d.hints ?? [], answerType, manual: answerType === "reasoning", seed,
-        });
+        tasks.push(toTask(d, sub, level, config.grade, seed, `${config.seed}-${slot + 1}`));
         break;
       }
     }

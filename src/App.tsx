@@ -23,6 +23,7 @@ import Mangdtraning from "./pages/Mangdtraning";
 import FemSnabba from "./pages/FemSnabba";
 import Studio from "./pages/Studio";
 import Uppgiftsfabriken from "./pages/Uppgiftsfabriken";
+import Uppgifter from "./pages/Uppgifter";
 import Sannolikhet from "./pages/Sannolikhet";
 import Linjen from "./pages/Linjen";
 import SankaSkepp from "./pages/SankaSkepp";
@@ -64,6 +65,7 @@ const AnimatedRoutes = () => {
         <Route path="/geometrigymmet" element={<LoginGate><Geometrigymmet /></LoginGate>} />
         <Route path="/mangdtraning" element={<LoginGate><Mangdtraning /></LoginGate>} />
         <Route path="/femsnabba" element={<LoginGate><FemSnabba /></LoginGate>} />
+        <Route path="/uppgifter" element={<LoginGate><Uppgifter /></LoginGate>} />
         <Route path="/sannolikhet" element={<LoginGate><Sannolikhet /></LoginGate>} />
         <Route path="/linjen" element={<LoginGate><Linjen /></LoginGate>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

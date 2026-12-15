@@ -5,7 +5,7 @@ import { restrictedDefault, restrictedGameAvailable } from "./restrictedGameAcce
  *  public.game_visibility; anything without a saved row falls back to the defaults here. */
 export const GAME_KEYS = [
   "drills", "tabellerna", "mathdrop", "brak", "tabelltest",
-  "algebra", "procent", "ekvationer", "koordinater", "sankaskepp", "kistan", "linjen", "sannolikhet", "geometrigymmet", "mangdtraning", "femsnabba",
+  "algebra", "procent", "ekvationer", "koordinater", "sankaskepp", "kistan", "linjen", "sannolikhet", "geometrigymmet", "mangdtraning", "femsnabba", "uppgifter",
 ] as const;
 export type GameKey = (typeof GAME_KEYS)[number];
 
@@ -26,6 +26,7 @@ export const GAME_LABELS: Record<GameKey, string> = {
   geometrigymmet: "Geometrigymmet",
   mangdtraning: "Mängdträning",
   femsnabba: "Fem snabba",
+  uppgifter: "Uppgiftsfabriken",
 };
 
 export const VISIBILITY_GRADES = [6, 7, 8, 9] as const;
@@ -101,4 +102,11 @@ export function femsnabbaAvailable(grade: number | null | undefined, isAdmin = f
 /** Students see the game only when the game matrix has it on in a chapter of their class. */
 export function geometrigymmetAvailable(grade: number | null | undefined, isAdmin = false, rows: readonly VisibilityRow[] = []): boolean {
   return restrictedGameAvailable("geometrigymmet", grade, isAdmin, rows);
+}
+
+/** Students see Uppgiftsfabriken's training only when the game matrix has it on in a chapter of their class. */
+export function uppgifterAvailable(grade: number | null | undefined, isAdmin = false, rows: readonly VisibilityRow[] = []): boolean {
+  if (isAdmin) return true;
+  if (grade === null || grade === undefined || grade < 6 || grade > 9) return true;
+  return isGameOpenForGrade(rows, "uppgifter", grade);
 }

@@ -22,6 +22,7 @@ const ROUTES: Record<string, RouteMeta> = {
   "/geometrigymmet": page("Geometrigymmet", "Träna prefix och enhetsomvandlingar för längd, massa, rymd och volym."),
   "/mangdtraning": page("Mängdträning", "Mängdträna bråk, decimalform, förändringsfaktor och procentenheter."),
   "/femsnabba": page("Fem snabba", "Fem korta frågor om dagens delkapitel i matematik."),
+  "/uppgifter": page("Uppgiftsfabriken – träna", "Träna bråk, procent, algebra och taluppfattning med nya uppgifter varje gång."),
   "/sannolikhet": page("Sannolikhetslabbet", "Träna sannolikhet med lyckohjul, kulor, kortlek, mynt och träddiagram."),
   "/linjen": page("Räta linjen", "Träna räta linjens ekvation: avläs m och k, skriv ekvationen och rita linjen."),
   "/.lovable/oauth/consent": page("Anslut till Mattebo", "Godkänn eller avböj en extern koppling till ditt lärarkonto i Mattebo."),

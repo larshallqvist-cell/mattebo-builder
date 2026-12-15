@@ -41,4 +41,5 @@
 - [x] Etapp 1: kontrollpanel, uppgiftsmotor (bråk, procent, algebra, taluppfattning), A4-förhandsvisning, utskrift, facit, mallar, tester.
 - [ ] Läraren granskar uppgiftstyperna och nivåerna (väntar på läraren).
 - [ ] Kapitel och lärobok styr urvalet av delmoment (väntar på lärarens kapitelindelning per bok).
-- [ ] Senare etapper: digital självrättande träning, klasstilldelning, resultat per moment, individuell repetition (väntar på beslut om datamodell).
+- [x] Elevläge: knappen Uppgifter på klassidorna, eleven väljer område/delmoment/nivå, rundor om 10, direkt rättning, inget sparas.
+- [ ] Senare etapper: sparade elevresultat per moment, klasstilldelning, individuell repetition (väntar på beslut om datamodell).
