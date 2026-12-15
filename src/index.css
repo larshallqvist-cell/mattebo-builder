@@ -979,3 +979,63 @@ body::after {
 }
 @keyframes studio-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .studio-viewer .studio-fade { animation: none; } }
+
+/* Uppgiftsfabriken – arbetsblad på riktiga A4-sidor. Allt ligger inom .uf-* så att Ocean Deep-temat inte påverkas. */
+@layer components {
+  .uf-measure { position: absolute; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+  .uf-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .uf-page, .uf-measure { font-family: Manrope, system-ui, sans-serif; font-size: 11pt; line-height: 1.45; color: #111; font-variant-numeric: lining-nums; }
+  .uf-page { width: 210mm; height: 297mm; padding: 12mm 15mm; box-sizing: border-box; background: #fff; overflow: hidden; box-shadow: 0 10px 40px rgb(0 0 0 / .35); flex: none; }
+  .uf-page[data-cols="3"] { font-size: 10pt; }
+  .uf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6mm; box-sizing: border-box; font-size: 8.5pt; color: #555; }
+  .uf-head-first { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6mm; align-content: start; color: #111; }
+  .uf-brand { display: flex; align-items: center; gap: 2.5mm; font-family: Sora, sans-serif; font-weight: 700; font-size: 13pt; color: #0c2340; }
+  .uf-brand img { width: 9mm; height: 9mm; border-radius: 2mm; }
+  .uf-title { text-align: right; }
+  .uf-title h2 { font-family: Sora, sans-serif; font-size: 15pt; font-weight: 700; margin: 0; line-height: 1.15; color: #111; letter-spacing: normal; }
+  .uf-title p { margin: .6mm 0 0; font-size: 8.5pt; color: #555; }
+  .uf-fields { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 2mm; margin-top: 5mm; font-size: 9pt; color: #333; }
+  .uf-fields i { flex: 3; border-bottom: .25mm solid #333; height: 4mm; margin-right: 3mm; }
+  .uf-fields i.uf-short { flex: 1; }
+  .uf-body { overflow: hidden; }
+  .uf-cols { display: flex; height: 100%; }
+  .uf-col { flex: none; box-sizing: content-box; }
+  .uf-col + .uf-col { position: relative; margin-left: 4mm; padding-left: 4mm; }
+  .uf-col + .uf-col::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: .2mm solid #d3d8de; }
+  .uf-foot { display: flex; align-items: flex-end; justify-content: space-between; font-size: 7.5pt; color: #777; }
+  .uf-task { padding-bottom: 5mm; }
+  .uf-task-head, .uf-facit { display: flex; gap: 2mm; }
+  .uf-num { flex: none; min-width: 6mm; font-weight: 700; font-family: Sora, sans-serif; font-size: .9em; }
+  .uf-num::after { content: "."; }
+  .uf-text { flex: 1; min-width: 0; overflow-wrap: break-word; white-space: pre-wrap; }
+  .uf-level { display: inline-block; margin-left: 1.5mm; padding: 0 1.2mm; border: .2mm solid #888; border-radius: 1mm; font-size: 6.5pt; font-weight: 700; line-height: 1.5; color: #555; vertical-align: .3mm; }
+  .uf-answer { margin: 2mm 0 0 8mm; height: 9mm; width: 42mm; max-width: calc(100% - 8mm); box-sizing: border-box; border: .25mm solid #555; border-radius: 1mm; padding: .6mm 1.5mm; font-size: 7pt; color: #777; }
+  .uf-work { margin: 1.5mm 0 0 8mm; border-left: .2mm dotted #bbb; }
+  .uf-lines { margin: 0 0 0 8mm; }
+  .uf-lines span { display: block; height: 8mm; border-bottom: .2mm solid #999; }
+  .uf-mixed { display: inline-flex; align-items: center; vertical-align: middle; white-space: nowrap; margin: 0 .15em; }
+  .uf-whole { margin-right: .15em; }
+  .uf-frac { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; font-size: .86em; line-height: 1.15; }
+  .uf-frac-n { padding: 0 .25em .05em; }
+  .uf-frac-d { padding: .05em .25em 0; border-top: .28mm solid currentColor; }
+  .uf-page sup, .uf-measure sup { font-size: .68em; line-height: 0; vertical-align: .55em; position: static; }
+  .uf-page-facit, .uf-measure [data-m="facit"] { font-size: 8.5pt; line-height: 1.4; }
+  .uf-facit { padding-bottom: 2mm; }
+  .uf-facit .uf-num { min-width: 6.5mm; }
+  .uf-facit-answer { font-weight: 600; }
+  .uf-step { color: #444; margin-top: .4mm; }
+  .uf-manual { display: inline-block; margin-right: 1.5mm; padding: 0 1mm; border: .2mm solid #888; border-radius: 1mm; font-size: 6pt; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #555; vertical-align: .2mm; }
+}
+@media print {
+  body:has(.uf-root) { background: #fff !important; }
+  body:has(.uf-root)::before, body:has(.uf-root)::after { display: none !important; }
+  body:has(.uf-root) * { visibility: hidden; }
+  body:has(.uf-root) .uf-pages, body:has(.uf-root) .uf-pages * { visibility: visible; }
+  .uf-screen, .uf-measure { display: none !important; }
+  .uf-root, .uf-main, .uf-main > main { display: block !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .uf-pages { display: block !important; zoom: 1 !important; margin: 0 !important; padding: 0 !important; }
+  .uf-page { box-shadow: none !important; margin: 0 !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .uf-page:not(:last-child) { break-after: page; }
+  .uf-root[data-print="tasks"] .uf-page[data-kind="tasks"]:has(+ .uf-page[data-kind="facit"]) { break-after: auto; }
+  .uf-root[data-print="tasks"] .uf-page[data-kind="facit"], .uf-root[data-print="facit"] .uf-page[data-kind="tasks"] { display: none !important; }
+}

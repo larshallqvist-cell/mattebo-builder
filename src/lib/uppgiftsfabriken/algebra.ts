@@ -1,5 +1,5 @@
 /** Uppgiftsfabriken – Algebra och ekvationer. */
-import { F, MINUS, NAMES, calc, fr, gcd, int, lcm, reason, until, type Draft, type Gen, type Subtopic } from "./core";
+import { F, MINUS, NAMES, calc, fr, int, lcm, reason, until, type Gen, type Subtopic } from "./core";
 
 const co = (a: number, v: string) => (a === 1 ? v : a === -1 ? `${MINUS}${v}` : `${int(a)}${v}`);
 /** ax + b written the way a textbook does: 3x + 4, x − 2, −x + 5. */
@@ -75,7 +75,7 @@ const vardet: Subtopic = {
       (r) => { const fixed = r.int(2, 12) * 10, rate = r.int(2, 9) * 10, t = r.int(2, 9), what = r.pick(["en kanot", "en elcykel", "ett släp", "en studsmatta"]); return calc("textuppgift", `Kostnaden i kronor för att hyra ${what} i t timmar ges av formeln ${fixed} + ${rate}t. Hur många timmar kan man hyra för ${int(fixed + rate * t)} kr?`, fr(t), { answer: `${t} timmar`, expr: `${fixed}+${rate}*x = ${fixed + rate * t}`, solution: [`${fixed} + ${rate}t = ${int(fixed + rate * t)} ger ${rate}t = ${rate * t}.`, `t = ${t}`] }); },
     ],
     A: [
-      (r) => { const x0 = r.int(2, 9), c = r.int(1, 4), a = c + r.int(1, 4), d = r.int(5, 30), b = d + (c - a) * x0, k = r.int(2, 6); return calc("omvant", `För vilket värde på x har uttrycken ${lin(a, b)} och ${lin(c, d)} samma värde? Finns det något x som ger uttrycken ${lin(a, b)} och ${lin(a, b + k)} samma värde? Motivera.`, fr(x0), { answer: `x = ${x0} (båda uttrycken får då värdet ${int(a * x0 + b)}). De två sista uttrycken skiljer sig alltid med ${k} och kan därför aldrig bli lika.`, acceptable: [`${x0}`, `x = ${x0}`], expr: `${la(a, b)} = ${la(c, d)}`, solution: [`${lin(a, b)} = ${lin(c, d)} ger ${co(a - c, "x")} = ${int(d - b)}, alltså x = ${x0}.`] }); },
+      (r) => { const x0 = r.int(2, 9), c = r.int(1, 4), a = c + r.int(1, 4), d = r.int(5, 30), b = d + (c - a) * x0, k = r.int(2, 6); return calc("omvant", `För vilket värde på x har uttrycken ${lin(a, b)} och ${lin(c, d)} samma värde? Finns det något x som ger uttrycken ${lin(a, b)} och ${lin(a, b + k)} samma värde? Motivera.`, fr(x0), { answer: `x = ${x0} (båda uttrycken får då värdet ${int(a * x0 + b)}). De två sista uttrycken skiljer sig alltid med ${k} och kan därför aldrig bli lika.`, acceptable: [`${x0}`, `x = ${x0}`], expr: `${la(a, b)} = ${la(c, d)}`, solution: [a - c === 1 ? `${lin(a, b)} = ${lin(c, d)} ger x = ${x0}.` : `${lin(a, b)} = ${lin(c, d)} ger ${co(a - c, "x")} = ${int(d - b)}, alltså x = ${x0}.`] }); },
       (r) => { const a = r.int(2, 6), x0 = r.int(2, 9), b = a * x0, big = r.pick([50, 100, 200, 500]); return reason("generalisera", `Uttrycket ${lin(a, -b)} får olika värden för olika x. Vilket x ger värdet 0? Beskriv alla x som ger ett negativt värde och alla x som ger ett värde större än ${big}.`, `x = ${x0} ger värdet 0. Alla x som är mindre än ${x0} ger ett negativt värde. Värdet är större än ${big} när x är större än ${F(fr(big + b, a))}.`); },
       (r) => reason("generalisera", ...(([s, a]) => [`Undersök påståendet «${s}». Pröva med ett positivt heltal, ett tal mellan 0 och 1, talet 0 och ett negativt tal. Gäller påståendet alltid, ibland eller aldrig? Motivera.`, a] as [string, string])(r.pick([
         ["n^2 är större än n", "Ibland. Det stämmer för tal större än 1 och för negativa tal. För tal mellan 0 och 1 är n^2 mindre än n (0,5^2 = 0,25), och för n = 0 och n = 1 är de lika."],
@@ -84,7 +84,6 @@ const vardet: Subtopic = {
         ["{n/2} är mindre än n", "Ibland. Det stämmer för positiva n. För n = 0 är de lika, och för negativa n är hälften större än talet (−6 / 2 = −3)."],
         ["n^2 är ett negativt tal", "Aldrig. Ett positivt tal gånger sig självt är positivt, ett negativt tal gånger sig självt är också positivt, och 0^2 = 0."],
         ["−n är ett negativt tal", "Ibland. Det stämmer för positiva n. Om n är negativt är −n positivt (n = −4 ger −n = 4), och för n = 0 är −n = 0."],
-        ["3n är delbart med 6 (n är ett heltal)", "Ibland. Det stämmer precis när n är ett jämnt heltal: 3 · 4 = 12 är delbart med 6, men 3 · 5 = 15 är det inte. (Här räcker det att pröva heltal.)"],
       ]))),
     ],
     Extra: [],
@@ -178,4 +177,3 @@ const extra: Gen[] = [
 ];
 
 export const ALGEBRA: Subtopic[] = [uttryck, vardet, ekvationer, monster].map((s) => ({ ...s, gens: { ...s.gens, Extra: extra } }));
-void gcd; void (0 as unknown as Draft | Gen);

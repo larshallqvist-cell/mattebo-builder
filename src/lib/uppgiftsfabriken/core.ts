@@ -148,7 +148,7 @@ export const reason = (type: string, text: string, answer: string, o: Partial<Dr
 
 // ---------- markup ----------
 export type MathSeg = { t: "text"; v: string } | { t: "frac"; w?: string; n: string; d: string } | { t: "sup"; v: string };
-const MARK = /\{(?:(\d+) )?([^{}/]+)\/([^{}]+)\}|\^\{([^{}]+)\}|\^(−?\d+)/g;
+const MARK = /\{(?:(\d+) (?=\d+\/))?([^{}/]+)\/([^{}]+)\}|\^\{([^{}]+)\}|\^(−?\d+)/g;
 export const parseMath = (text: string): MathSeg[] => {
   const out: MathSeg[] = []; let last = 0;
   for (const m of text.matchAll(MARK)) {

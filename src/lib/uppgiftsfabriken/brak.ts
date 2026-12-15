@@ -57,7 +57,7 @@ const blandad: Subtopic = {
     C: [
       (r) => {
         const plus = r.bool();
-        const [a, b] = until(() => { const a = mixedNum(r), b = mixedNum(r); return a.d !== b.d && (plus || cmp(a, b) > 0) && [a, b]; });
+        const [a, b] = until(() => { const a = mixedNum(r), b = mixedNum(r); return a.d !== b.d && (plus || cmp(sub(a, b), fr(1)) > 0) && [a, b]; });
         const v = plus ? add(a, b) : sub(a, b), L = lcm(a.d, b.d);
         return calc("berakna", `Beräkna ${M(a)} ${plus ? "+" : "−"} ${M(b)}. Svara i blandad form.`, v, { answer: M(v), expr: `${X(a)}${plus ? "+" : "-"}${X(b)}`, solution: [`Bråkform med nämnaren ${L}: ${toDen(a, L)} ${plus ? "+" : "−"} ${toDen(b, L)} = ${raw(v.n * (L / v.d), L)}`, `= ${M(v)}`] });
       },
@@ -97,7 +97,7 @@ const addsub: Subtopic = {
         return calc("berakna", `Beräkna ${F(a)} ${plus ? "+" : "−"} ${F(b)}. Svara i enklaste form.`, v, { answer: FM(v), expr: `${X(a)}${plus ? "+" : "-"}${X(b)}`, solution: [`Gemensam nämnare ${L}: ${toDen(a, L)} ${plus ? "+" : "−"} ${toDen(b, L)} = ${raw(v.n * (L / v.d), L)}`, `= ${FM(v)}`] });
       },
       (r) => {
-        const [a, b, c] = until(() => { const a = prop(r, [2, 3, 4, 6]), b = prop(r, [3, 4, 6, 12]), c = prop(r, [2, 3, 4, 6, 12]); return a.d !== b.d && b.d !== c.d && cmp(add(a, b), c) > 0 && [a, b, c]; });
+        const [a, b, c] = until(() => { const a = prop(r, [2, 3, 4, 6]), b = prop(r, [3, 4, 6, 12]), c = prop(r, [2, 3, 4, 6, 12]); return a.d !== b.d && b.d !== c.d && !eq(a, c) && !eq(b, c) && cmp(add(a, b), c) > 0 && [a, b, c]; });
         const v = sub(add(a, b), c);
         return calc("berakna", `Beräkna ${F(a)} + ${F(b)} − ${F(c)}. Svara i enklaste form.`, v, { answer: FM(v), expr: `${X(a)}+${X(b)}-${X(c)}`, solution: [`Gemensam nämnare 12: ${toDen(a, 12)} + ${toDen(b, 12)} − ${toDen(c, 12)} = ${raw(v.n * (12 / v.d), 12)}`, `= ${FM(v)}`] });
       },

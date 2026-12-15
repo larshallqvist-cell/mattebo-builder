@@ -10,6 +10,7 @@ const ROUTES: Record<string, RouteMeta> = {
   "/ak6": grade(6), "/ak7": grade(7), "/ak8": grade(8), "/ak9": grade(9),
   "/admin": page("Lärarpanelen", "Lärarens verktyg i Mattebo: planering, elevresultat och inställningar för klasserna."),
   "/studio": page("Mattebo Studio", "Lärarens genomgångar i matematik, ordnade efter årskurs, kapitel och delkapitel."),
+  "/uppgiftsfabriken": page("Uppgiftsfabriken", "Lärarens verktyg för att skapa arbetsblad med facit i bråk, procent, algebra och taluppfattning."),
   "/braklabbet": page("Bråkträning", "Träna bråk steg för steg: bråkform och blandad form, förlängning, gemensam nämnare och de fyra räknesätten."),
   "/tabelltestet": page("Tabelltestet", "Testa multiplikationstabellerna på tid, med röst eller tangentbord."),
   "/algebra": page("Algebra", "Öva på att förenkla uttryck och beräkna deras värde, nivå för nivå."),

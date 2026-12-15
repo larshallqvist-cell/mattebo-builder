@@ -36,3 +36,9 @@
 ## Sökmotorgranskning
 - [x] Egna sidtitlar/beskrivningar per sida, delningsbild, sitemap, Om-avsnitt och tydliga årskurslänkar.
 - [x] Google Search Console: mattebo.com verifierad och sitemap inskickad.
+
+## Uppgiftsfabriken
+- [x] Etapp 1: kontrollpanel, uppgiftsmotor (bråk, procent, algebra, taluppfattning), A4-förhandsvisning, utskrift, facit, mallar, tester.
+- [ ] Läraren granskar uppgiftstyperna och nivåerna (väntar på läraren).
+- [ ] Kapitel och lärobok styr urvalet av delmoment (väntar på lärarens kapitelindelning per bok).
+- [ ] Senare etapper: digital självrättande träning, klasstilldelning, resultat per moment, individuell repetition (väntar på beslut om datamodell).

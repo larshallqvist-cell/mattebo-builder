@@ -22,6 +22,7 @@ import Geometrigymmet from "./pages/Geometrigymmet";
 import Mangdtraning from "./pages/Mangdtraning";
 import FemSnabba from "./pages/FemSnabba";
 import Studio from "./pages/Studio";
+import Uppgiftsfabriken from "./pages/Uppgiftsfabriken";
 import Sannolikhet from "./pages/Sannolikhet";
 import Linjen from "./pages/Linjen";
 import SankaSkepp from "./pages/SankaSkepp";
@@ -51,6 +52,7 @@ const AnimatedRoutes = () => {
         <Route path="/admin" element={<Admin />} />
         <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
         <Route path="/studio" element={<LoginGate><Studio /></LoginGate>} />
+        <Route path="/uppgiftsfabriken" element={<LoginGate><Uppgiftsfabriken /></LoginGate>} />
         <Route path="/braklabbet" element={<LoginGate><Braklabbet /></LoginGate>} />
         <Route path="/tabelltestet" element={<LoginGate><Tabelltest /></LoginGate>} />
         <Route path="/algebra" element={<LoginGate><Algebra /></LoginGate>} />

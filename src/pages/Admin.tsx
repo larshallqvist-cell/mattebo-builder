@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/table";
 import {
   Check, X, ArrowLeft, Shield, Trash2, Pencil, ClipboardList,
-  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap, Presentation, Download,
+  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap, Presentation, Download, FileText,
 } from "lucide-react";
 import SelfAssessmentGoals from "@/components/SelfAssessmentGoals";
 import { Link, Navigate } from "react-router-dom";
@@ -216,6 +216,16 @@ const Admin = () => {
         </CollapsibleAdminSection>
         <CollapsibleAdminSection title="Fem snabba" icon={<Zap className="w-5 h-5" />}>
           <FemSnabbaTeacher />
+        </CollapsibleAdminSection>
+        <CollapsibleAdminSection title="Uppgiftsfabriken" icon={<FileText className="w-5 h-5" />}>
+          <div className="space-y-3 p-4">
+            <p className="text-sm text-muted-foreground">
+              Skapa arbetsblad för utskrift: välj årskurs, områden och svårighetsfördelning, så får du nya uppgifter med facit varje gång.
+            </p>
+            <Button asChild>
+              <Link to="/uppgiftsfabriken">Öppna Uppgiftsfabriken</Link>
+            </Button>
+          </div>
         </CollapsibleAdminSection>
         <CollapsibleAdminSection title="Mattebo Studio" icon={<Presentation className="w-5 h-5" />}>
           <div className="space-y-3 p-4">
