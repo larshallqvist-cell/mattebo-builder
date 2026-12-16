@@ -19,6 +19,7 @@ import AnnouncementFlash from "@/components/AnnouncementFlash";
 import SurveyLamp from "@/components/SurveyLamp";
 import LessonNotesButton from "@/components/LessonNotesButton";
 import ViewModeToggle from "@/components/ViewModeToggle";
+import Julgran from "@/components/Julgran";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { useViewMode } from "@/hooks/useViewMode";
 import { useIsWideLayout } from "@/hooks/useSectionOpen";
@@ -171,6 +172,7 @@ const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
             headerAction={
               <>
                 <HeaderTools />
+                <Julgran />
                 <SurveyLamp grade={grade} compact />
                 <ViewModeToggle compact />
                 <LessonNotesButton grade={grade} />

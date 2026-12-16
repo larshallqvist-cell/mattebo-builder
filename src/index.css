@@ -544,6 +544,33 @@
     animation: float-soft 4.6s ease-in-out infinite;
   }
 
+  /* Pyttepytteliten julgran på startsidan – svajar lite och stjärnan blinkar */
+  @keyframes julgran-sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  @keyframes julgran-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .julgran svg {
+    animation: julgran-sway 3.6s ease-in-out infinite;
+    transform-origin: 50% 92%;
+  }
+
+  .julgran .julgran-star {
+    animation: julgran-twinkle 2.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .julgran svg,
+    .julgran .julgran-star {
+      animation: none !important;
+    }
+  }
+
   /* Impatient letter animation - like restless dogs waiting */
   @keyframes impatient {
     0%, 100% {

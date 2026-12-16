@@ -10,3 +10,5 @@
 - Studio draw party effects (cycling name colours, CSS confetti burst and coloured card on the winner) are decorative only: pieces come from confettiPieces in src/lib/studentPicker.ts, are pointer-events none, aria-hidden and skipped for reduced motion, so they never affect fairness, keys or the board; no canvas, to stay light on school devices.
 
 - LessonTimer keeps one calendar subscription and countdown for both its compact trigger and large Radix dialog; expansion changes presentation only, so opening or closing never resets lesson time.
+
+- Julgran (src/components/Julgran.tsx) is the pyttepytteliten Christmas-tree start button for Det hemliga talet, mounted in the class-page header action row; it carries no visible label, only an accessible name, so the activity never appears as a menu row.

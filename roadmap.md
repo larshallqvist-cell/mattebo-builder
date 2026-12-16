@@ -49,3 +49,7 @@
 - [x] Det hemliga talet: levererad kod inlagd, rum via säker serverfunktion, länk i lärarpanelen och ny kategori på klassidorna.
 - [x] Fleranvändarprov med lärare och två tillfälliga elevkonton (server 23 kontroller, webbläsare 12 kontroller).
 - [ ] Publicering (väntar på Lasses godkännande).
+
+## Julgranen som startknapp
+- [x] Pyttepytteliten julgran i headern på åk 6–9 som startknapp till Det hemliga talet.
+- [x] Provkör granen i webbläsaren som inloggad lärare: syns i headern, pyttepytteliten, klicket öppnar aktiviteten, syns på mobilbredd.
