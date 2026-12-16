@@ -923,6 +923,9 @@ body::after {
   }
   .studio-viewer .studio-reveal { margin-top: 2vh; font-size: clamp(16px, 2vw, 28px); line-height: 1.45; color: #34465e; }
   .studio-viewer .studio-reveal p { margin: .5em 0; }
+  /* While written steps are showing, the question shrinks and stays pinned so long solutions never push it out of view. */
+  .studio-viewer .studio-solving:not(.studio-has-tree) .studio-question { font-size: calc(var(--studio-math, clamp(24px, 4.1vw, 80px)) * .55); position: sticky; top: 0; z-index: 1; background: #fff; padding: .25em 0 .3em; box-shadow: 0 .5em .5em -.3em #fff; }
+  .studio-viewer .studio-step-no { display: inline-block; margin-right: .7em; font-size: .62em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0066cc; vertical-align: .12em; white-space: nowrap; }
   .studio-viewer .studio-hint { background: #f0f3f6; border-radius: 10px; padding: .6em; }
   .studio-viewer .studio-answer { color: #175b49; font-weight: 700; }
   .studio-viewer .studio-controls { height: 8vh; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }

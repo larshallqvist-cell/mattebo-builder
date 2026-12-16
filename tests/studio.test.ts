@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
-  DEFAULT_SETTINGS, buildStandaloneHtml, buildStudioExport, initialViewerState, keyAction, parseDeck, parseSettings, parseStudioImport,
+  DEFAULT_SETTINGS, buildStandaloneHtml, buildStudioExport, initialViewerState, keyAction, parseDeck, parseSettings, parseStudioImport, stepLabel,
   presentationKey, splitConflicts, viewerReduce, countOutcomes, layoutTree, revealOf, treeLeaves, type StudioPresentation, type StudioSlide, type ViewerAction,
 } from "../src/lib/studio";
 import { l1 as withTrees } from "./fixtures/studio-tree-decks";
@@ -98,6 +98,12 @@ describe("viewer", () => {
     expect(run("solution")).toMatchObject({ steps: 1, answer: false });
     expect(run("solution", "solution")).toMatchObject({ steps: 2, answer: false });
     expect(run("solution", "solution", "solution")).toMatchObject({ steps: 2, answer: true });
+  });
+
+  test("steps are numbered only when a slide has several", () => {
+    expect(stepLabel(0, 3)).toBe("Steg 1 av 3");
+    expect(stepLabel(2, 3)).toBe("Steg 3 av 3");
+    expect(stepLabel(0, 1)).toBe("");
   });
 
   test("hint, answer and blank board toggle, and a new slide starts covered", () => {

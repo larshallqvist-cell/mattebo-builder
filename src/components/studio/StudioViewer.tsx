@@ -8,7 +8,7 @@ import { TeacherPicker } from "@/components/StudentPicker";
 import MathText from "@/components/studio/MathText";
 import TreeDiagram from "@/components/studio/TreeDiagram";
 import {
-  DEFAULT_SETTINGS, SETTINGS_KEY, SIZE, TOP, describePresentation, initialViewerState, keyAction, parseSettings, revealOf, viewerReduce,
+  DEFAULT_SETTINGS, SETTINGS_KEY, SIZE, TOP, describePresentation, initialViewerState, keyAction, parseSettings, revealOf, stepLabel, viewerReduce,
   type StudioPresentation, type StudioSettings, type ViewerAction,
 } from "@/lib/studio";
 
@@ -119,14 +119,17 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
         <h1>{presentation.title}</h1>
       </header>
       <section className="studio-stage">
-        <article ref={cardRef} key={state.index} className={`studio-card studio-fade${slide.tree ? " studio-has-tree" : ""}`} aria-live="polite">
+        <article ref={cardRef} key={state.index} className={`studio-card studio-fade${slide.tree ? " studio-has-tree" : ""}${textSteps > 0 ? " studio-solving" : ""}`} aria-live="polite">
           <div className="studio-number">{state.index + 1} av {slides.length} · {slide.label}</div>
           <div className="studio-question" data-testid="studio-question"><MathText rich={slide.question} /></div>
           {slide.tree && treeLevels > 0 && <TreeDiagram tree={slide.tree} shown={treeLevels} />}
           <div className="studio-reveal">
             {state.hint && slide.hint && <p className="studio-hint" data-testid="studio-hint"><MathText rich={slide.hint} /></p>}
             {slide.steps.slice(0, textSteps).map((step, i) => (
-              <p key={i} data-testid="studio-step"><MathText rich={step} /></p>
+              <p key={i} data-testid="studio-step">
+                {stepLabel(i, slide.steps.length) && <span className="studio-step-no">{stepLabel(i, slide.steps.length)}</span>}
+                <MathText rich={step} />
+              </p>
             ))}
             {state.answer && <p className="studio-answer" data-testid="studio-answer">Svar: <MathText rich={slide.answer} /></p>}
           </div>
