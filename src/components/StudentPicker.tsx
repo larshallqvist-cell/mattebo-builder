@@ -255,8 +255,9 @@ export function TeacherPicker({ grade, events, teacherId, standalone = false, st
       </>;
 
   if (standalone) return <>
-    {!open && <button type="button" onClick={() => changeOpen(true)} title="Slumpa elev" aria-label="Slumpa elev" className="fixed bottom-[18px] left-[18px] z-[2147483646] flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[rgba(12,35,64,.55)] text-white opacity-70 shadow-lg transition-opacity hover:opacity-100 focus-visible:opacity-100">
+    {!open && <button type="button" onClick={() => changeOpen(true)} title="Glasspinne-snurr" aria-label="Glasspinne-snurr" className="fixed bottom-[18px] left-[18px] z-[2147483646] flex min-h-[60px] items-center justify-center gap-3 rounded-full bg-[rgba(12,35,64,.85)] px-5 font-sora text-base font-semibold text-white shadow-lg transition-opacity hover:opacity-100 focus-visible:opacity-100">
       <Dices className="h-7 w-7" aria-hidden="true" />
+      Glasspinne-snurr
     </button>}
     {open && <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-black/70" onKeyDown={(e) => { if (e.key === "Escape") changeOpen(false); }} onMouseDown={(e) => { if (e.target === e.currentTarget) changeOpen(false); }}>
       <div role="dialog" aria-modal="true" aria-label={`Glasspinneburken · ${label}`} className="relative flex h-[94dvh] w-[96vw] max-w-6xl flex-col gap-4 overflow-hidden rounded-lg p-4 sm:p-8 border bg-background text-foreground shadow-lg">

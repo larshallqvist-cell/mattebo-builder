@@ -19,6 +19,7 @@
 - [ ] Läraren granskar självskattningsfrågorna (väntar på läraren).
 
 ## Studio: glasspinneburken
+- [x] Tydlig Glasspinne-snurr-knapp på varje bild i Studio och äldre HTML-genomgångar; provkörd på 50 Studiobilder och äldre bildbyte.
 - [x] Centrerad burk ovanför tavelgränsen, E/snabbare snurr, frånvaro/grupp och döljning.
 - [x] Verifiera placering, drag och presentationskontroller på dator och iPad-storlek (även 15 % och helskärm).
 

@@ -92,6 +92,11 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* storage may be disabled */ }
   };
 
+  const updatePickerVisible = (visible: boolean) => {
+    setPickerVisible(visible);
+    try { localStorage.setItem("matteboStudioPickerVisible", String(visible)); } catch { /* optional preference */ }
+  };
+
   const toggleFullscreen = (e: MouseEvent<HTMLButtonElement>) => {
     if (e.detail > 0) e.currentTarget.blur();
     if (isFullscreen()) return leaveFullscreen();
@@ -144,16 +149,14 @@ const StudioViewer = ({ presentation, backTo }: { presentation: StudioPresentati
         <button type="button" className="studio-btn" onClick={press("answer")} aria-pressed={state.answer}>Facit (F)</button>
         <button type="button" className="studio-btn" onClick={press("blank")} aria-pressed={state.blank}>Tom tavla (B)</button>
         <span className="studio-spacer" />
+        <button type="button" className="studio-btn" onClick={() => updatePickerVisible(!pickerVisible)} aria-pressed={pickerVisible}>Glasspinne-snurr</button>
         <button type="button" className="studio-btn" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen}>Inställningar</button>
         <button type="button" className="studio-btn" onClick={toggleFullscreen}>Helskärm</button>
       </nav>
       {settingsOpen && (
         <aside className="studio-settings" aria-label="Whiteboardinställningar">
           <strong>Whiteboardinställningar</strong>
-          <label className="studio-picker-setting"><input type="checkbox" checked={pickerVisible} onChange={(e) => {
-            setPickerVisible(e.target.checked);
-            try { localStorage.setItem("matteboStudioPickerVisible", String(e.target.checked)); } catch { /* optional preference */ }
-          }} /> Visa glasspinneburken</label>
+          <label className="studio-picker-setting"><input type="checkbox" checked={pickerVisible} onChange={(e) => updatePickerVisible(e.target.checked)} /> Visa glasspinneburken</label>
           <label>
             Fri höjd upptill: <output>{settings.top}%</output>
             <input aria-label="Fri höjd upptill" type="range" min={TOP.min} max={TOP.max} value={settings.top} onChange={(e) => updateSettings({ ...settings, top: Number(e.target.value) })} />
