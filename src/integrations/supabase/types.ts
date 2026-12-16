@@ -1587,6 +1587,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      talspel: {
+        Args: { a: string; k?: string; n?: string; r?: number; v?: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

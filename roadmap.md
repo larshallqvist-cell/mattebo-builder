@@ -44,3 +44,8 @@
 - [ ] Kapitel och lärobok styr urvalet av delmoment (väntar på lärarens kapitelindelning per bok).
 - [x] Elevläge: knappen Uppgifter på klassidorna, eleven väljer område/delmoment/nivå, rundor om 10, direkt rättning, inget sparas.
 - [ ] Senare etapper: sparade elevresultat per moment, klasstilldelning, individuell repetition (väntar på beslut om datamodell).
+
+## Matematiklaboratoriet
+- [x] Det hemliga talet: levererad kod inlagd, rum via säker serverfunktion, länk i lärarpanelen och ny kategori på klassidorna.
+- [x] Fleranvändarprov med lärare och två tillfälliga elevkonton (server 23 kontroller, webbläsare 12 kontroller).
+- [ ] Publicering (väntar på Lasses godkännande).

@@ -25,6 +25,7 @@ const ROUTES: Record<string, RouteMeta> = {
   "/uppgifter": page("Uppgiftsfabriken – träna", "Träna bråk, procent, algebra och taluppfattning med nya uppgifter varje gång."),
   "/sannolikhet": page("Sannolikhetslabbet", "Träna sannolikhet med lyckohjul, kulor, kortlek, mynt och träddiagram."),
   "/linjen": page("Räta linjen", "Träna räta linjens ekvation: avläs m och k, skriv ekvationen och rita linjen."),
+  "/labbet/hemliga-talet": page("Det hemliga talet", "Matematiklaboratoriet: en gemensam klassaktivitet där lagen räknar varv för varv och jämför sina tal på tavlan."),
   "/.lovable/oauth/consent": page("Anslut till Mattebo", "Godkänn eller avböj en extern koppling till ditt lärarkonto i Mattebo."),
 };
 export const NOT_FOUND_META = page("Sidan finns inte", "Sidan du letade efter finns inte på Mattebo.");

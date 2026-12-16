@@ -2,7 +2,7 @@ import { rememberGradePage } from "@/lib/lastGrade";
 import PostItVisibilityGate from "@/components/PostItVisibilityGate";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks, Zap, Factory } from "lucide-react";
+import { Calendar, BookOpen, Volume2, Wrench, Pin, Calculator, Dumbbell, Grid3x3, Droplets, PieChart, Timer, Sigma, Percent, Puzzle, Crosshair, Package, TrendingUp, Dices, Ruler, Ship, ListChecks, Zap, Factory, FlaskConical, KeyRound } from "lucide-react";
 import ChapterSections, { ChapterTitle } from "@/components/ChapterHeader";
 import LoginGate from "@/components/LoginGate";
 
@@ -153,6 +153,7 @@ const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
   // From 1280px the resources narrow to ~half and the games get their own middle column.
   // The chapter title and sub-chapters live in the header, so resources and games start at the top.
   const resourcesCol = wide ? "col-span-7 col-start-1 row-start-1 xl:col-span-4" : "";
+  const labCol = wide ? "col-span-7 col-start-1 row-start-3 xl:row-start-2" : "";
   const toolsCol = wide ? "col-span-7 col-start-1 row-start-2 xl:col-span-3 xl:col-start-5 xl:row-start-1" : "";
 
   return (
@@ -243,6 +244,22 @@ const ApocalypticGradePage = ({ grade }: ApocalypticGradePageProps) => {
                 contentClassName="space-y-3"
               >
                 <ToolsGrid grade={grade} chapter={selectedChapter} onChannelChange={setActiveRadioChannel} />
+              </CollapsibleSection>
+
+              {/* 4. Matematiklaboratoriet – klassaktiviteter som läraren leder med rumskod */}
+              <CollapsibleSection
+                id="lab"
+                title="Matematiklaboratoriet"
+                icon={<FlaskConical className="h-5 w-5 text-primary" />}
+                alwaysOpen
+                className={labCol}
+                contentClassName="flex flex-wrap items-center gap-3"
+              >
+                <Link to="/labbet/hemliga-talet" className={`${toolBtn} !w-auto min-w-[150px] px-4`} style={pastel(4)}>
+                  <KeyRound className="h-5 w-5" />
+                  Det hemliga talet
+                </Link>
+                <p className="text-sm text-muted-foreground">Gör tillsammans i klassen. Du behöver rumskoden från din lärare.</p>
               </CollapsibleSection>
             </div>
           </main>

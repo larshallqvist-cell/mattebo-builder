@@ -27,6 +27,7 @@ import Uppgifter from "./pages/Uppgifter";
 import Sannolikhet from "./pages/Sannolikhet";
 import Linjen from "./pages/Linjen";
 import SankaSkepp from "./pages/SankaSkepp";
+import HemligaTalet from "./pages/HemligaTalet";
 import NotFound from "./pages/NotFound";
 import LoginGate from "./components/LoginGate";
 import RouteHead from "./components/RouteHead";
@@ -68,6 +69,7 @@ const AnimatedRoutes = () => {
         <Route path="/uppgifter" element={<LoginGate><Uppgifter /></LoginGate>} />
         <Route path="/sannolikhet" element={<LoginGate><Sannolikhet /></LoginGate>} />
         <Route path="/linjen" element={<LoginGate><Linjen /></LoginGate>} />
+        <Route path="/labbet/hemliga-talet" element={<LoginGate><HemligaTalet /></LoginGate>} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/table";
 import {
   Check, X, ArrowLeft, Shield, Trash2, Pencil, ClipboardList,
-  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap, Presentation, Download, FileText,
+  CalendarDays, Inbox, Users, Mail, RefreshCw, IdCard, BarChart3, Gamepad2, Zap, Presentation, Download, FileText, FlaskConical,
 } from "lucide-react";
 import SelfAssessmentGoals from "@/components/SelfAssessmentGoals";
 import { Link, Navigate } from "react-router-dom";
@@ -239,6 +239,16 @@ const Admin = () => {
                 </Button>
               ))}
             </div>
+          </div>
+        </CollapsibleAdminSection>
+        <CollapsibleAdminSection title="Matematiklaboratoriet" icon={<FlaskConical className="w-5 h-5" />}>
+          <div className="space-y-3 p-4">
+            <p className="text-sm text-muted-foreground">
+              Det hemliga talet: skapa ett rum, visa rumskoden på tavlan och led klassen varv för varv. Ett inloggat konto per lag. Rummet gäller i sex timmar och raderas när du avslutar.
+            </p>
+            <Button asChild>
+              <Link to="/labbet/hemliga-talet">Öppna Det hemliga talet</Link>
+            </Button>
           </div>
         </CollapsibleAdminSection>
         </div>
