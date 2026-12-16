@@ -53,3 +53,4 @@
 ## Julgranen som startknapp
 - [x] Pyttepytteliten julgran i headern på åk 6–9 som startknapp till Det hemliga talet.
 - [x] Provkör granen i webbläsaren som inloggad lärare: syns i headern, pyttepytteliten, klicket öppnar aktiviteten, syns på mobilbredd.
+- [x] Granen står bara fram 1 dec – 13 jan;regeln ligger i src/lib/julgran.ts och testas i tests/julgran.test.ts.

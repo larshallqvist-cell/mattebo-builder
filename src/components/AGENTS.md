@@ -11,4 +11,4 @@
 
 - LessonTimer keeps one calendar subscription and countdown for both its compact trigger and large Radix dialog; expansion changes presentation only, so opening or closing never resets lesson time.
 
-- Julgran (src/components/Julgran.tsx) is the pyttepytteliten Christmas-tree start button for Det hemliga talet, mounted in the class-page header action row; it carries no visible label, only an accessible name, so the activity never appears as a menu row.
+- Julgran (src/components/Julgran.tsx) is the pyttepytteliten Christmas-tree start button for Det hemliga talet, mounted in the class-page header action row; it carries no visible label, only an accessible name, so the activity never appears as a menu row. Its season lives in src/lib/julgran.ts (julgranSynlig) and the component renders nothing outside it, so the dates are changed in one place only.
